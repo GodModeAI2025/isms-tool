@@ -1,0 +1,6 @@
+* text=auto eol=lf
+index.html -diff linguist-generated=true
+THIRD_PARTY_NOTICES.md -whitespace linguist-generated=true
+legal/*.txt -whitespace
+package-lock.json linguist-generated=true
+*.png binary

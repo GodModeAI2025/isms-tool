@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+private/
+build/
+.DS_Store
+.env*
+*.isms
+test-results/
+playwright-report/
