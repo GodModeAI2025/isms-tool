@@ -3,7 +3,7 @@
   "description": "ISMS Studio · Risiken, Anwendbarkeit und Audits in einer lokalen HTML-Datei",
   "private": true,
   "license": "UNLICENSED",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "engines": {
     "node": ">=22.16"
@@ -13,6 +13,7 @@
     "check": "node tools/build.mjs --check",
     "test": "npm run check && node --test tests/*.test.mjs",
     "qa": "node tests/run.mjs",
+    "qa:pq": "node tests/postquantum.mjs",
     "qa:extras": "node tests/extras.mjs",
     "qa:safety": "node tests/safety.mjs",
     "qa:forms": "node tests/questionnaire.mjs",
@@ -20,11 +21,12 @@
     "qa:transfer": "node tests/transfer.mjs",
     "qa:visual": "node tests/visual.mjs",
     "qa:summary": "node tools/bilanz.mjs",
-    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:summary",
+    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:pq && npm run qa:summary",
     "format": "prettier --write 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'",
     "format:check": "prettier --check 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'"
   },
   "dependencies": {
+    "@noble/post-quantum": "0.8.0",
     "@primer/octicons": "19.44.0",
     "fflate": "0.8.4",
     "lucide": "1.94.0"

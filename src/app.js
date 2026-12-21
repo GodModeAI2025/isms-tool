@@ -49,6 +49,7 @@ import {
   fresh,
   backup,
   openBackup,
+  openPostQuantum,
   fileBytes,
   makeFile,
   addFile,
@@ -98,6 +99,8 @@ import {
   submitBar,
   passFields
 } from './ui.js'
+import { makeKeys, publicFromPrivate, readPublic, keyLimit } from './pq.js'
+import { fingerprint, privateFields, protectionMenu, readyKeys } from './protection.js'
 import { demoData } from './demo.js'
 import { fileSize, draftType, answerType, openReturn } from './returns.js'
 import { frame, home, navMobile } from './dashboard.js'
@@ -261,7 +264,7 @@ function render(jump = false) {
   else if (p === 'bin' || p === 'history') body = historyView(state, ctx, db, p === 'bin')
   else if (p === 'requests') body = requests(state, ctx, db)
   else body = reports(state, ctx, db)
-  root.innerHTML = frame(state, ctx, db, body, persistent())
+  root.innerHTML = frame(state, ctx, db, body, persistent(), !!session.meta.pq)
   const nav = $('.side-nav')
   nav.scrollTop = top
   if (sheet.open) return
@@ -408,7 +411,8 @@ function download(name, data, type = 'application/octet-stream') {
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 const csvDownload = (name, s) => download(name + '-' + day() + '.csv', s, 'text/csv;charset=utf-8')
-const backupName = (m) => 'ISMS-' + m.id.slice(0, 6).toUpperCase() + '-' + day() + '.isms'
+const backupName = (m) =>
+  'ISMS-' + m.id.slice(0, 6).toUpperCase() + '-' + day() + (m.pq ? '.isms-pq' : '.isms')
 function showBackup(s) {
   download(backupName(s.meta), backup(s))
   announce('Download der verschlüsselten Sicherung angefordert.')
@@ -523,14 +527,14 @@ async function update(edit, draft = null) {
   render()
   return value
 }
-async function writeNew(db, passphrase) {
+async function writeNew(db, passphrase, publicFile = null) {
   const marker = epoch
   if (!db.demo)
     ensure(
       persistent(),
       'Eigene Bereiche benötigen funktionierenden lokalen Speicher. Im Browser-Test nachsehen.'
     )
-  const n = await seal(db, passphrase)
+  const n = await seal(db, passphrase, publicFile)
   alive(marker)
   await writeSlot(n)
   alive(marker)
@@ -557,17 +561,26 @@ async function selectArea(id) {
     await activate(await decryptSlot(slot, ''))
     return
   }
-  popup(areaName(slot.meta), ' ' + hint('Erstellt am ' + deTime(slot.meta.created)) + passFields(false), {
-    submitText: 'Entsperren',
-    submitIcon: 'lock-keyhole-open',
-    focus: '#input-pass',
-    onSubmit: async (data) => {
-      const s = await getSlot(id)
-      ensure(s, 'Der Arbeitsbereich wurde entfernt.')
-      const next = await decryptSlot(s, data.pass)
-      await activate(next)
+  popup(
+    areaName(slot.meta),
+    ' ' +
+      hint('Erstellt am ' + deTime(slot.meta.created)) +
+      (slot.meta.pq ? privateFields(slot.meta.pq.keyId) : passFields(false)),
+    {
+      submitText: 'Entsperren',
+      submitIcon: 'lock-keyhole-open',
+      focus: slot.meta.pq ? '[name="privateFile"]' : '#input-pass',
+      kind: 'protection',
+      onSubmit: async (data) => {
+        const marker = epoch
+        const s = await getSlot(id)
+        ensure(s, 'Der Arbeitsbereich wurde entfernt.')
+        const next = await decryptSlot(s, data.pass, s.meta.pq ? await keyText(data.privateFile) : null)
+        alive(marker)
+        await activate(next)
+      }
     }
-  })
+  )
 }
 async function areas() {
   const old = session
@@ -576,7 +589,152 @@ async function areas() {
   known = list
   popup('Arbeitsbereiche', areaMenu(list, old))
 }
-function newWorkspace() {
+async function keyText(file, field = 'privateFile') {
+  ensure(
+    file?.size > 0 && file.size <= keyLimit,
+    'Bitte eine gültige Schlüsseldatei bis 16 KB wählen.',
+    field
+  )
+  return file.text()
+}
+function keyPanel(keys) {
+  popup(keys.privateFile ? 'Schlüssel sichern' : 'Schlüssel geprüft', readyKeys(keys), {
+    kind: 'protection',
+    keys
+  })
+}
+function snapshot(s) {
+  const db = structuredClone(s.db)
+  if (db.demo) db.scope.title = ('Beispiel · ' + db.scope.title).slice(0, 86)
+  db.demo = false
+  return db
+}
+function protect(act, id) {
+  if (!secure()) {
+    popup(
+      'Post-Quanten-Schutz',
+      notice(
+        'Für Schlüsseldateien und verschlüsselte Bereiche ist Web Crypto erforderlich. Öffne die lokale HTML-Datei in einem aktuellen Browser.',
+        'amber'
+      ) + b('browser', 'Browser testen', 'monitor-check')
+    )
+    return
+  }
+  const kind = 'protection'
+  if (act === 'pq') {
+    popup('Post-Quanten-Schutz', protectionMenu(session?.meta), { kind })
+  } else if (act === 'pq-keys') {
+    popup(
+      'Schlüsselpaar erstellen',
+      notice(
+        'Wähle eine lange, einzigartige Passphrase für die private Datei. Bewahre beides getrennt auf. Die App hat keinen Ersatzschlüssel.'
+      ) + passFields(),
+      {
+        kind,
+        submitText: 'Schlüsselpaar erstellen',
+        submitIcon: 'key-round',
+        guard: true,
+        focus: '#input-pass',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const keys = await makeKeys(data.pass, data.repeat)
+          alive(marker)
+          keyPanel(keys)
+        }
+      }
+    )
+  } else if (act === 'pq-check') {
+    popup('Schlüsseldatei prüfen', privateFields(), {
+      kind,
+      submitText: 'Datei prüfen',
+      submitIcon: 'file-check',
+      onSubmit: async (data) => {
+        const marker = epoch
+        const keys = await publicFromPrivate(await keyText(data.privateFile), data.pass)
+        alive(marker)
+        keyPanel(keys)
+      }
+    })
+  } else if (act === 'pq-download') {
+    const keys = view?.keys
+    const secret = id === 'private'
+    const text = secret ? keys?.privateFile : keys?.publicFile
+    ensure(view?.kind === kind && text && (secret || id === 'public'), 'Bitte den Schlüssel erneut öffnen.')
+    download('ISMS-' + keys.keyId.slice(0, 12) + (secret ? '.isms-key' : '.isms-pub'), text)
+    announce(
+      secret
+        ? 'Download der privaten Datei angefordert. Sicherungskopie getrennt ablegen.'
+        : 'Download der öffentlichen Datei angefordert.'
+    )
+  } else if (act === 'pq-new') {
+    newWorkspace(true)
+  } else if (act === 'pq-open') {
+    importWorkspace(true)
+  } else if (act === 'pq-copy' && session) {
+    popup(
+      'Geschützte Kopie anlegen',
+      notice(
+        'Diese Kopie enthält den gespeicherten Stand mit Anhängen, Verlauf und Papierkorb. Offene Eingaben vorher speichern. Das Original bleibt mit seinem bisherigen Schutz erhalten.'
+      ) + privateFields(),
+      {
+        kind,
+        submitText: 'Kopie anlegen',
+        submitIcon: 'copy',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const keys = await publicFromPrivate(await keyText(data.privateFile), data.pass)
+          alive(marker)
+          await refresh()
+          alive(marker)
+          const db = snapshot(session)
+          event(db, db.scope, 'Kopie mit ML-KEM-768 erstellt')
+          await writeNew(db, null, keys.publicFile)
+          showBackup(session)
+        }
+      }
+    )
+  } else if (act === 'pq-export' && session) {
+    popup(
+      'Für Empfänger sichern',
+      notice(
+        'Der Empfänger benötigt seine private Schlüsseldatei und deren Passphrase, um die Sicherung zu öffnen. Verwende hier nur die öffentliche Datei des Empfängers.'
+      ) + fileInput('Öffentlicher Schlüssel', '.isms-pub', 'publicFile'),
+      {
+        kind,
+        submitText: 'Empfänger prüfen',
+        submitIcon: 'fingerprint',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const raw = await keyText(data.publicFile, 'publicFile')
+          const { keyId } = await readPublic(raw)
+          alive(marker)
+          const confirmed = await confirmBox(
+            'Fingerabdruck abgleichen',
+            hint(
+              'Vergleiche alle Gruppen mit dem Empfänger über einen zweiten, vertrauten Weg. Bestätige nur bei vollständiger Übereinstimmung.'
+            ) +
+              fingerprint(keyId) +
+              notice(
+                'Die Sicherung enthält alle gespeicherten Daten einschließlich Anhängen, Verlauf und Papierkorb. Entwürfe bleiben lokal. Die Datei enthält keine Absendersignatur.',
+                'amber'
+              ),
+            'Verschlüsselt sichern'
+          )
+          if (!confirmed) return
+          alive(marker)
+          await refresh()
+          alive(marker)
+          const db = snapshot(session)
+          const out = await seal(db, null, raw)
+          alive(marker)
+          showBackup(out)
+          closeSheet()
+        }
+      }
+    )
+  }
+}
+function newWorkspace(pq = false) {
   if (!persistent() || !secure()) {
     popup(
       'Eigener Bereich nicht verfügbar',
@@ -589,46 +747,57 @@ function newWorkspace() {
   }
   const v = editDefaults(null, 'scope')
   popup(
-    'Geschützter Arbeitsbereich',
+    pq ? 'Neuer Bereich mit ML-KEM-768' : 'Geschützter Arbeitsbereich',
     hint(
       'Jeder Bereich hat einen eigenen Geltungsbereich und 110 unbeantwortete Prüffragen. Alle Felder sind erforderlich.'
     ) +
       workspaceForm(v, 'input-', true) +
-      passFields() +
+      (pq ? privateFields() : passFields()) +
       notice(
         'Eine erste verschlüsselte Sicherungsdatei wird zum Download angeboten. Den Speicherort getrennt von der Passphrase wählen.'
       ),
     {
+      kind: 'protection',
       submitText: 'Bereich erstellen',
       submitIcon: 'lock-keyhole',
       guard: true,
       onSubmit: async (data) => {
-        checkPassword(data.pass, data.repeat)
+        const marker = epoch
+        if (!pq) checkPassword(data.pass, data.repeat)
+        const keys = pq ? await publicFromPrivate(await keyText(data.privateFile), data.pass) : null
+        alive(marker)
         const db = createData({ ...v, ...data })
-        await writeNew(db, data.pass)
+        await writeNew(db, pq ? null : data.pass, keys?.publicFile ?? null)
         showBackup(session)
       }
     }
   )
 }
-function importWorkspace() {
+function importWorkspace(pq = false) {
   popup(
-    'Sicherung wiederherstellen',
+    pq ? 'Post-Quanten-Sicherung öffnen' : 'Sicherung wiederherstellen',
     notice(
-      'Die Sicherung öffnet sich als zusätzlicher Bereich mit einer neuen Kennung und derselben Passphrase. Bestehende Daten bleiben unverändert.'
+      pq
+        ? 'Die Kopie erhält eine neue Kennung und bleibt mit derselben Schlüsseldatei geschützt. Bestehende Bereiche bleiben erhalten.'
+        : 'Die Sicherung öffnet sich als zusätzlicher Bereich mit einer neuen Kennung und derselben Passphrase. Bestehende Daten bleiben unverändert.'
     ) +
-      fileInput('ISMS-Sicherung', '.isms') +
-      passFields(false),
+      (pq ? '' : actionRow(b('pq-open', 'Post-Quanten-Sicherung öffnen', 'key-round'))) +
+      fileInput('ISMS-Sicherung', pq ? '.isms-pq' : '.isms') +
+      (pq ? privateFields() : passFields(false)),
     {
+      kind: 'protection',
       submitText: 'Kopie wiederherstellen',
       submitIcon: 'folder-open',
       onSubmit: async (data) => {
         ensure(data.file.size <= backupLimit, 'Sicherung ist zu groß.')
         const marker = epoch
-        const db = await openBackup(await data.file.text(), data.pass)
+        const raw = await data.file.text()
+        const { db, publicFile } = pq
+          ? await openPostQuantum(raw, data.pass, await keyText(data.privateFile))
+          : { db: await openBackup(raw, data.pass), publicFile: null }
         alive(marker)
         event(db, db.scope, 'Sicherung wiederhergestellt')
-        await writeNew(db, data.pass)
+        await writeNew(db, pq ? null : data.pass, publicFile)
         announce('Sicherung als neue Kopie geöffnet.')
       }
     }
@@ -638,9 +807,10 @@ async function cloneArea(onlyExport) {
   await refresh()
   if (!session) return
   popup(
-    onlyExport ? 'Demo sichern' : 'Geschützte Kopie',
+    onlyExport ? 'Demo sichern' : session.meta.pq ? 'Kopie nur mit Passphrase' : 'Geschützte Kopie',
     notice(
-      'Der aktuelle Stand einschließlich Anhängen und Verlauf wird mit einer neuen Passphrase verschlüsselt. Der ursprüngliche Bereich und dessen Passphrase bleiben bestehen. Offene Eingaben vorher speichern.'
+      (session.meta.pq ? 'Diese Kopie hat keinen Post-Quanten-Schutz. ' : '') +
+        'Der aktuelle Stand einschließlich Anhängen und Verlauf wird mit einer neuen Passphrase verschlüsselt. Der ursprüngliche Bereich und dessen Schutz bleiben bestehen. Offene Eingaben vorher speichern.'
     ) + passFields(),
     {
       submitText: onlyExport ? 'Sicherung erstellen' : 'Kopie erstellen',
@@ -650,9 +820,7 @@ async function cloneArea(onlyExport) {
         await refresh()
         if (!session) return
         const marker = epoch
-        const db = structuredClone(session.db)
-        if (db.demo) db.scope.title = ('Beispiel · ' + db.scope.title).slice(0, 86)
-        db.demo = false
+        const db = snapshot(session)
         event(db, db.scope, 'Geschützte Kopie erstellt')
         if (onlyExport) {
           const s = await seal(db, data.pass)
@@ -715,13 +883,13 @@ async function removeCurrent() {
       'triangle-alert'
     ) +
       ftext('name', 'Zur Bestätigung „' + name + '“ eingeben') +
-      passFields(false),
+      (s.meta.pq ? privateFields(s.meta.pq.keyId) : passFields(false)),
     {
       submitText: 'Dauerhaft löschen',
       submitIcon: 'trash-2',
       onSubmit: async (data) => {
         ensure(data.name === name, 'Kennung stimmt nicht.', 'name')
-        await decryptSlot(s, data.pass)
+        await decryptSlot(s, data.pass, s.meta.pq ? await keyText(data.privateFile) : null)
         alive(marker)
         await removeArea(s.meta)
         known = await metas()
@@ -1750,6 +1918,7 @@ function requestedPersist() {
   }
 }
 async function handle(act, id = '', x = '') {
+  if (act === 'pq' || act.startsWith('pq-')) return protect(act, id)
   if (act === 'cancel') {
     await cancelSheet()
     return
@@ -2200,7 +2369,7 @@ window.addEventListener('beforeunload', (event) => {
 let leftLocked = false
 window.addEventListener('pagehide', () => {
   if (view?.dirty && activeDraft) queueDraft()
-  if ((session && !session.meta.demo) || (!session && sheet.open)) {
+  if (view?.kind === 'protection' || (session && !session.meta.demo) || (!session && sheet.open)) {
     leftLocked = true
     endSensitive()
   }

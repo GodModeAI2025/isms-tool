@@ -1,3 +1,4 @@
+import { pqEntry } from './protection.js'
 import { titles, symbols } from './schema.js'
 import { deTime, terms } from './rules.js'
 import { ensure } from './model.js'
@@ -32,14 +33,14 @@ export function areaList(metas, active = '') {
       button(
         'select-area',
         tileIcon(m.demo ? 'layers' : 'lock-keyhole') +
-          `<span class="line-main"><strong>${areaName(m)}</strong><small>${m.demo ? 'Fiktive Daten · unverschlüsselt' : 'Erstellt am ' + deTime(m.created)}</small></span>${m.id === active ? pill('Geöffnet', 'good') : i('chevron-right', 17)}`,
+          `<span class="line-main"><strong>${areaName(m)}</strong><small>${m.demo ? 'Fiktive Daten · unverschlüsselt' : (m.pq ? 'ML-KEM-768 · ' : '') + 'Erstellt am ' + deTime(m.created)}</small></span>${m.id === active ? pill('Geöffnet', 'good') : i('chevron-right', 17)}`,
         m.id,
         'line'
       )
     )
     .join('')}</div>
  ${!metas.some((m) => m.demo) ? b('demo', 'Demo öffnen', 'circle-play', '', 'flat text') : ''}
- ${actionRow(b('create-area', 'Neuer Bereich', 'plus', '', 'primary'), b('import-area', 'Sicherung öffnen', 'folder-open'))}`
+ ${actionRow(b('create-area', 'Neuer Bereich', 'plus', '', 'primary'), b('import-area', 'Sicherung öffnen', 'folder-open'), pqEntry())}`
 }
 export function lockScreen(list, why = '') {
   return `<main class="locked"><div class="lock-card card">${brand()}<h1 tabindex="-1">Arbeitsbereiche</h1>
@@ -56,7 +57,15 @@ export function areaMenu(list, s) {
     hint(s.db.scope.title + ' · ' + areaName(s.meta)) +
     actionRow(
       b('backup', 'Sicherung erstellen', 'file-lock'),
-      b('copy-area', s.meta.demo ? 'Geschützte Kopie' : 'Kopie mit neuer Passphrase', 'copy'),
+      b(
+        'copy-area',
+        s.meta.demo
+          ? 'Geschützte Kopie'
+          : s.meta.pq
+            ? 'Kopie nur mit Passphrase'
+            : 'Kopie mit neuer Passphrase',
+        'copy'
+      ),
       !s.meta.demo ? b('lock', 'Sperren', 'lock-keyhole') : '',
       b(
         'remove-area',
@@ -77,7 +86,7 @@ export function scopeView(ctx, db, m) {
       b('areas', 'Bereiche', 'layers') + b('edit', 'Bearbeiten', 'pencil', 'scope', 'primary')
     ) +
     `<section class="card panel">${hr('Rahmen', pill(areaName(m), 'info'), 'h2')}${fieldDetails(db.scope)}</section><section class="card panel"><h2>Lokale Daten</h2>${hint('Anhänge einschließlich alter Fassungen · ' + bytes(total(db)) + ' von 24 MB. Eine Sicherung enthält gespeicherte Einträge, Papierkorb und Verlauf. Offene Eingaben vorher speichern.')}
- ${actionRow(b('backup', 'Sicherung', 'file-lock'), b('import-area', 'Wiederherstellen', 'folder-open'), b('browser', 'Browser testen', 'monitor-check'), b('drafts', 'Entwürfe', 'history'), b('help', 'Hilfe', 'circle-help'))}</section><details class="card panel"><summary>Änderungen des Geltungsbereichs</summary>${historyLines(db, 'scope')}</details>`
+ ${actionRow(b('backup', 'Sicherung', 'file-lock'), b('import-area', 'Wiederherstellen', 'folder-open'), pqEntry(), b('browser', 'Browser testen', 'monitor-check'), b('drafts', 'Entwürfe', 'history'), b('help', 'Hilfe', 'circle-help'))}</section><details class="card panel"><summary>Änderungen des Geltungsbereichs</summary>${historyLines(db, 'scope')}</details>`
   )
 }
 export function meaning() {
@@ -194,7 +203,11 @@ export async function browserView(inSession) {
       persistent(),
       'IndexedDB für dieses Profil. Wenn blockiert, bleiben Daten nur bis zum Schließen.'
     ],
-    ['Verschlüsselung', secure(), 'Web Crypto für Arbeitsbereiche und Sicherungen.'],
+    [
+      'Verschlüsselung',
+      secure(),
+      'Web Crypto für Arbeitsbereiche und Sicherungen. Der optionale Schlüsselschutz mit ML-KEM-768 läuft ebenfalls lokal.'
+    ],
     [
       'Dateiausgabe',
       'download' in document.createElement('a'),
@@ -246,7 +259,11 @@ export function helpText() {
  <p>Mit Befehl oder Strg und K durchsuchen Sie die Register. Escape schließt Dialoge. Bearbeitungsentwürfe sind über den Geltungsbereich erreichbar. Für einen Anhang die Datei nach einer Unterbrechung erneut auswählen.</p>
  <details><summary>Datenschutz und Wiederherstellung</summary>
  <p>Die Anwendung kontaktiert selbst keine Server. Externe Verweise öffnen erst auf Wunsch. Die optionale Assistentenfreigabe wird unter „Browser testen“ beschrieben. Keine echten Zugangsdaten, geheimen Schlüssel oder Fremddaten in der Demo speichern.</p>
- <p>Geschützte Bereiche und ihre Eingabeentwürfe verwenden AES-GCM mit 256 Bit. Die Passphrase wird lokal mittels PBKDF2 mit SHA-256, 600.000 Durchläufen und zufälligem Salz zu einem Schlüssel verarbeitet. Bereichskennung, Erstellzeit und technische Speicherinformationen bleiben sichtbar.</p>
+ <p>Geschützte Bereiche und ihre Eingabeentwürfe verwenden AES-GCM mit 256 Bit. Beim klassischen Schutz entsteht der Schlüssel aus der Passphrase durch PBKDF2 mit SHA-256, 600.000 Durchläufen und zufälligem Salz. Die Bereichskennung, Erstellzeit und technische Speicherinformationen bleiben sichtbar.</p>
+ <h3>Post-Quanten-Schutz</h3>
+ <p>Unter „Arbeitsbereiche → Post-Quanten-Schutz“ ein Schlüsselpaar erstellen. Die private Datei (.isms-key) getrennt von ihrer Passphrase aufbewahren. Anschließend die Datei prüfen und einen neuen Bereich oder eine geschützte Kopie anlegen. Das Original behält seinen bisherigen Schutz.</p>
+ <p>ML-KEM-768 und HKDF mit SHA-256 liefern den Schlüssel für diesen Bereich. Die Passphrase schützt die private Datei mit PBKDF2 und AES-GCM. Wer die Datei oder die Passphrase verliert, kann auch Sicherungen (.isms-pq) nicht mehr öffnen. Kennung und Fingerabdruck des öffentlichen Schlüssels bleiben sichtbar.</p>
+ <p>Für die Weitergabe nur die öffentliche Datei (.isms-pub) austauschen und den ganzen Fingerabdruck über einen zweiten vertrauenswürdigen Weg vergleichen. Alle mit dieser Datei können Sicherungen adressieren. Die App bestätigt keine Absenderidentität. Berichte, CSV und ausgegebene Anhänge bleiben im Klartext.</p>
  <p>Browserdaten können gelöscht werden oder in einer anderen Dateikopie fehlen. Nach Änderungen eine Sicherung getrennt aufbewahren und die Wiederherstellung erproben. Entwürfe und noch nicht gespeicherte Anhänge fehlen in der Sicherung. Der Papierkorb und frühere Fassungen sind enthalten.</p>
  <p>Nur auf einem vertrauenswürdigen Gerät mit geschütztem Browserprofil öffnen. Ein entsperrter Bereich, lokale Downloads, Browsererweiterungen und der Druckdialog liegen außerhalb des Speicherschutzes. Die Sperre verhindert keine Zugriffe auf bereits exportierte Dateien.</p></details>
  <details><summary>Fragebögen sicher austauschen</summary><p>Die HTML-Datei für Dritte enthält die ausgewählten Fragen im Klartext. Vor der Weitergabe vertrauliche Inhalte entfernen. Sie lässt sich ohne Installation ausfüllen. Die antwortende Stelle kann Zwischenstände verschlüsselt sichern und später mit derselben HTML-Datei weiterarbeiten.</p><p>Die fertige Antwort geschützt als JSON herunterladen und ihre eigene Passphrase über einen anderen Weg vereinbaren. Nur der endgültige Rücklauf gehört in „Antwort einlesen“. Identität und Inhalt vor dem Bestätigen separat prüfen. Keine Passphrase des Arbeitsbereichs weitergeben.</p></details>

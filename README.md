@@ -2,15 +2,25 @@
 
 **Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
 
-[HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.0.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.0.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+[HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
 
 ![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
 
 ## In drei Schritten starten
 
 1. **Datei öffnen.** Die heruntergeladene `ISMS-Studio.html` oder die `index.html` aus dem Repository in einem aktuellen Browser öffnen. Über „Browser testen“ lassen sich die Voraussetzungen prüfen. Für den Einstieg im Beispielbereich auf eine belegte Zelle der Risikomatrix klicken.
-2. **Eigene Daten trennen.** „Eigener Bereich“ wählen, Geltungsbereich und Verantwortung eintragen und eine starke Passphrase festlegen. Die Demo speichert unverschlüsselt. Die Passphrase eines eigenen Bereichs kann niemand zurücksetzen.
-3. **Regelmäßig sichern.** Den ersten Download aufbewahren. Nach Änderungen über „Sicherung erstellen“ eine aktuelle `.isms`-Datei getrennt vom Browserprofil ablegen. Die Wiederherstellung öffnet eine eigene Kopie.
+2. **Eigene Daten trennen.** Für den klassischen Schutz „Eigener Bereich“ wählen, Geltungsbereich und Verantwortung eintragen und eine starke Passphrase festlegen. Für einen Bereich mit Schlüsseldatei die Bereichsauswahl öffnen und „Post-Quanten-Schutz“ wählen. Die Demo speichert unverschlüsselt. Die Passphrase eines eigenen Bereichs kann niemand zurücksetzen.
+3. **Regelmäßig sichern.** Den ersten Download aufbewahren. Nach Änderungen über „Sicherung erstellen“ eine aktuelle `.isms`- oder `.isms-pq`-Datei getrennt vom Browserprofil ablegen. Die Wiederherstellung öffnet eine eigene Kopie.
+
+## Mit einer Schlüsseldatei arbeiten
+
+Unter **Arbeitsbereiche → Post-Quanten-Schutz** ein Schlüsselpaar erstellen. Die private Datei (`.isms-key`) und die Passphrase getrennt aufbewahren. Beides wird bei jeder Entsperrung benötigt. Mit **Schlüsseldatei prüfen** die Datei vor der ersten Nutzung kontrollieren.
+
+- **Neuen Bereich schützen** richtet einen leeren Bereich mit ML-KEM-768 und AES-256-GCM ein.
+- **Geschützte Kopie anlegen** übernimmt den gespeicherten Stand eines offenen Bereichs. Der ursprüngliche Bereich und frühere Dateien behalten ihren bisherigen Schutz.
+- **Für Empfänger sichern** verwendet die öffentliche Datei (`.isms-pub`) der anderen Person. Vor dem Download den vollständigen Fingerabdruck über einen zweiten vertrauenswürdigen Weg vergleichen.
+
+[Einrichtung und Wiederherstellung](docs/ANLEITUNG.md#post-quanten-schutz) · [Technisches Dateiformat](docs/SCHLUESSEL.md)
 
 ## Eine Kontrolle vom Risiko bis zum Bericht verfolgen
 

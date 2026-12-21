@@ -40,19 +40,21 @@ for (const dir of dirs.length ? dirs : [join(root, 'artifacts')]) {
     if (browsers[b]) assert.equal(browsers[b].version, d.version)
     else browsers[b] = { version: d.version, profiles: 0 }
     browsers[b].profiles++
-    const type = d.name.startsWith('weitergabe-')
-      ? 'Weitergabe'
-      : d.name.startsWith('transfer-')
-        ? 'Transfer'
-        : d.task === 'Layout'
-          ? 'Layout'
-          : d.name.endsWith('-forms')
-            ? 'Fragebogen'
-            : /-(branches|recovery|unavailable|storage|forks)$/.test(d.name)
-              ? 'Speicher'
-              : /-(dashboard|secureFlow|together|suppliers|processFlow|interruption)$/.test(d.name)
-                ? 'Kern'
-                : 'Extras'
+    const type = d.name.endsWith('-pq')
+      ? 'Schlüssel'
+      : d.name.startsWith('weitergabe-')
+        ? 'Weitergabe'
+        : d.name.startsWith('transfer-')
+          ? 'Transfer'
+          : d.task === 'Layout'
+            ? 'Layout'
+            : d.name.endsWith('-forms')
+              ? 'Fragebogen'
+              : /-(branches|recovery|unavailable|storage|forks)$/.test(d.name)
+                ? 'Speicher'
+                : /-(dashboard|secureFlow|together|suppliers|processFlow|interruption)$/.test(d.name)
+                  ? 'Kern'
+                  : 'Extras'
     const s = (runs[type] ??= { profiles: 0, actions: 0, steps: 0 })
     s.profiles++
     s.actions += d.actions.length
@@ -119,6 +121,7 @@ for (const dir of dirs.length ? dirs : [join(root, 'artifacts')]) {
 const missing = expected.filter((x) => !actions[x])
 assert.deepEqual(missing, [], 'Nicht ausgelöste Aktionen')
 const required = {
+  Schlüssel: 6,
   Kern: 32,
   Speicher: 30,
   Fragebogen: 6,
@@ -128,7 +131,7 @@ const required = {
   Weitergabe: 18
 }
 for (const [k, n] of Object.entries(required)) assert.equal(runs[k]?.profiles, n, k)
-assert.equal(results.size, 116)
+assert.equal(results.size, 122)
 assert.equal(views, 800)
 assert.equal(axe, 100)
 assert.equal(forms, 12)

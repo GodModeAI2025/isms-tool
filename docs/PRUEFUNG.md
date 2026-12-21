@@ -1,15 +1,15 @@
-# Prüfbericht für ISMS Studio 1.0.0
+# Prüfbericht für ISMS Studio 1.1.0
 
-**Geprüft am 21. Dezember 2026.** Alle 25 Fachtests und 116 Browserszenarien bestanden. Die Browserläufe verwendeten 128 getrennte Profile mit fiktiven Daten. Die Kennzahlen gelten ausschließlich für die folgende App-Datei.
+**Geprüft am 21. Dezember 2026.** Alle 30 Fachtests und 122 Browserszenarien bestanden. Die Browserläufe verwendeten 134 getrennte Profile mit fiktiven Daten. Hinzu kommt eine separat gezählte Wechselprobe mit neun weiteren Profilen. Die Kennzahlen gelten ausschließlich für die folgende App-Datei.
 
 | Merkmal | Ergebnis |
 | --- | --- |
 | Datei | `index.html`, im Download `ISMS-Studio.html` |
-| Größe | 279.396 Bytes |
-| SHA-256 | `6f7854392585af21ed9f37330487c6fe6d257eb2912cd189272029eff20b758a` |
+| Größe | 323.716 Bytes |
+| SHA-256 | `3a9fe7b8e0f792fec678ac3a50423daa76df4e79c00756f92d18d6a43d83db20` |
 | Browser | Google Chrome 159.0.8154.113, Playwright WebKit 27.2 und Firefox 162.0.1 |
 | Start | Lokale Datei und identische Auslieferung über einen temporären Webserver auf dem eigenen Gerät |
-| Protokollierte Bedienung | 5.004 vom Browser als vertrauenswürdig gekennzeichnete Aktivierungen von Schaltflächen, Links oder Klapptexten. Alle 63 in der zentralen Aktionsbehandlung verglichenen Aktionsnamen wurden beobachtet. |
+| Protokollierte Bedienung | 5.355 vom Browser als vertrauenswürdig gekennzeichnete Aktivierungen von Schaltflächen, Links oder Klapptexten. Alle 71 in der zentralen Aktionsbehandlung verglichenen Aktionsnamen wurden beobachtet. |
 | Netzwerk und Fehler | Keine unerwartete Anfrage und kein protokollierter Anwendungs- oder Konsolenfehler in den geprüften Abläufen, einschließlich des Schließens der Profile |
 
 Die Zahl der Aktivierungen enthält Wiederholungen und auch Abbrüche. Eingaben, einzelne Tastendrücke, Ziehbewegungen und Dateiinhalte werden zusätzlich auf ihre Wirkung geprüft. Die Zählung belegt keine vollständige Abdeckung aller möglichen Kombinationen von Inhalten, Browsern und Zuständen.
@@ -30,6 +30,7 @@ Die 93 Referenzen aus [Anhang A](https://www.iso-27001.at/iso-270012022-annex-a-
 
 | Bereich | Szenarien | Profile | Aktivierungen | Geprüfte Wirkung |
 | --- | ---: | ---: | ---: | --- |
+| [Post-Quanten-Schutz](../tests/postquantum.mjs) | 6 | 6 | 351 | Schlüsseldateien, Kopie, zweites Fenster, Empfänger, Wiederherstellung und Löschung |
 | Kernfunktionen | 32 | 32 | 1.822 | Filter, Matrix, Suche, Freigaben, Vorfälle, Richtlinien, Maßnahmen, Audits, Fragebögen, Wiederherstellung und echte Downloads |
 | Datenerhalt und Sonderfälle | 30 | 30 | 1.020 | Papierkorb, frühere Fassungen, fehlerhafte Sicherungen, parallele Entwürfe, Bereichskopien und fehlender lokaler Speicher |
 | Geschützte Rückgabe | 6 | 6 | 192 | Tatsächlich heruntergeladener Fragebogen, unvollständiger Entwurf, Abbruch, Übernahme und erneute Öffnung |
@@ -37,7 +38,7 @@ Die 93 Referenzen aus [Anhang A](https://www.iso-27001.at/iso-270012022-annex-a-
 | Bereichswechsel per Sicherung | 7 | 7 | 104 | Eine Ausgangsdatei und sechs aufeinanderfolgende Wechsel zwischen den Browsern, jeweils in einem neuen Profil |
 | Darstellung | 16 | 16 | 1.460 | Je 50 Ansichten, zugängliche Namen, Schaltflächentexte, Größen, Scrollbereiche, Hell- und Dunkelmodus |
 | Weitere Bedienwege | 19 | 19 | 214 | Tastatur, Ziehen auf dem Board, mobile Tippziele, WebMCP, Druck und PDF |
-| **Summe** | **116** | **128** | **5.004** | **1.191 dokumentierte Prüfschritte mit zugehörigen Zustands- und Dateivergleichen** |
+| **Summe** | **122** | **134** | **5.355** | **1.239 dokumentierte Prüfschritte mit zugehörigen Zustands- und Dateivergleichen** |
 
 - **Schutz und Datenübernahme.** Der Test öffnete die ausgegebene Sicherung nach jeder Übergabe erneut. Alle 500 Assetzeilen einschließlich mehrzeiligem Text, Unicode, Semikolon und Anführungszeichen, die Referenzen und der Anhang mit 1.230.288 Bytes blieben erhalten. Ein zusätzlicher Verlaufseintrag dokumentiert jeweils die Wiederherstellung. 501 Importzeilen wurden ohne Teilübernahme abgelehnt. Für Dateinamen wurden gleichwertige Unicode-Schreibweisen berücksichtigt. Der Inhalt wurde bytegenau verglichen.
 - **Absturz.** In Chrome wurde unter beiden Startarten der Renderer per DevTools-Protokoll beendet. Nach Wiederöffnung war der letzte bestätigte Bearbeitungsentwurf verfügbar. Der reguläre Datensatz blieb bis zur bewussten Übernahme unverändert. Speicherentzug wurde simuliert. Die Inaktivitätssperre wurde mit vorgestellter Browseruhr geprüft. Es gab keinen Stromausfalltest und keine Zusicherung für die letzten noch ungespeicherten Eingaben.
@@ -46,6 +47,16 @@ Die 93 Referenzen aus [Anhang A](https://www.iso-27001.at/iso-270012022-annex-a-
 - **Druck.** Die sechs gespeicherten HTML-Berichte wurden separat geöffnet. Am Aufruf von `window.print` wurde der Druckinhalt abgegriffen, mit Chrome als A4-PDF gesetzt und mit `pdftotext -layout` erneut gelesen. Die sechs PDF-Dateien enthalten insgesamt 39 Seiten. Die Anwendbarkeitserklärung enthält alle 93 Referenzen genau einmal. Bedienelemente der App fehlen im Drucktext. Der native Systemdialog und ein Papierdruck blieben ungeprüft.
 - **WebMCP.** In Chrome mit eingeschalteter Testfunktion `--enable-features=WebMCP` wurde `isms_overview` über die echte Browserschnittstelle lokal und über HTTP abgerufen. Der Test verglich die vier Zahlen und prüfte Abbruch, Widerruf, Bereichswechsel sowie Sperren. Kein externer Assistent erhielt Daten. Das Ergebnis gilt nicht für alle Browserkonfigurationen.
 
+## Schlüsseldateien und Wechsel von 1.0 auf 1.1
+
+Die [Gesamtbilanz](bilanz.json) erfasst unter anderem die sechs neuen Schlüsselläufe. Jede Browser-Engine öffnete die HTML-Datei lokal sowie über einen lokalen Webserver. Ein falsch zugeordnetes Schlüsselpaar und eine falsche Passphrase wurden abgewiesen. Die öffentliche Datei ließ sich aus der privaten Datei bytegleich wiederherstellen. Der Test bestätigte den Entwurf nach erneutem Laden, Sicherungen aus dem jeweils zweiten Tab in beiden Richtungen, den Abbruch ohne Download und die erneute Sicherung der wiederhergestellten Kopie. Nur die zum Löschen ausgewählte Kopie wurde entfernt.
+
+Der [unabhängige Empfängertest](../tests/pq.test.mjs) lief in Node.js 24.19.0 mit dessen experimenteller nativer ML-KEM-768-Unterstützung. Node erzeugte ein eigenes Schlüsselpaar. Die Anwendung erstellte für den öffentlichen Schlüssel eine Sicherung. Der native Empfänger öffnete die Datei und verglich die vollständigen Daten. Ein erster Versuch mit dem vollständigen Kapseltext als Kontext überschritt das 1.024-Byte-Limit des Prüfempfängers. Das endgültige Format bindet den SHA-256-Wert der binären Kapsel ein. Die erneute Gegenprobe bestand. Im Browserlauf prüfte ein erster Test die Anzahl der Bereiche vor der Anzeige des Dialogs. Der Nachtest wartet auf die Überschrift und ermittelt erst dann die Anzahl.
+
+**Zusätzliche Wechselprobe mit neun Profilen.** Der [Versionswechsel](../tests/versionswechsel.mjs) ist getrennt von der obigen Summe dokumentiert. Drei Sitzungen erstellten je einen klassischen Bereich mit Anhang in 1.0.0. Nach dem Wechsel zur aktuellen Datei am selben Ort blieb die Sicherung in Chrome, WebKit und Firefox jeweils bytegleich. Drei neue Profile lasen die alten Sicherungen ein und verschlüsselten sie für die beiden anderen Browser. Die drei Empfängerprofile öffneten alle sechs Dateien, verglichen jeweils die 49.500 Bytes des Anhangs und öffneten den erneut gesicherten Stand. [Einzelergebnisse und Prüfsummen](Versionswechsel.json)
+
+Die Prüfung belegt den getesteten Austausch und die Wiederherstellung. Es gab keine formale Validierung, Zertifizierung oder externe Prüfung der kryptografischen Implementierung. Zu Schlüsselverlust, Empfängerprüfung und Klartextausgaben siehe [Schutz und Grenzen](SCHLUESSEL.md#grenzen).
+
 ## Bedienung und Gestaltung
 
 ![Maßnahmen auf dem Board im Dunkelmodus](board.png)
@@ -53,7 +64,7 @@ Die 93 Referenzen aus [Anhang A](https://www.iso-27001.at/iso-270012022-annex-a-
 Desktop und schmale Ansicht folgen den Gestaltungsregeln aus [Apple Design Skill](https://github.com/dickwu/apple-design-skill/tree/eb3fb3a0dccdd957c53a48a28c258cd9163d942b) und [Apple Design von Emil Kowalski](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/apple-design). Die [Seitenleiste](https://developer.apple.com/design/human-interface-guidelines/sidebars) ordnet die Register am Desktop. Auf schmalen Flächen bietet die [Tableiste](https://developer.apple.com/design/human-interface-guidelines/tab-bars) vier direkte Ziele und „Mehr“. Systemschrift, sichtbarer Tastaturfokus und eine reduzierte Bewegungseinstellung orientieren sich an [Typografie](https://developer.apple.com/design/human-interface-guidelines/typography) und [Barrierefreiheit](https://developer.apple.com/design/human-interface-guidelines/accessibility). Die violette Akzentfarbe, Matrix und verdichtete Darstellung sind eigene Gestaltungsentscheidungen.
 
 - Je 50 Ansichten in Chrome und WebKit mit 320, 390, 768, 820, 1.024 und 1.440 CSS-Pixeln. Hinzu kamen 390 Pixel mit auf 135 Prozent gesetzter Grundschrift und 1.440 Pixel im Dunkelmodus. Insgesamt wurden 800 Zustände untersucht. Im geprüften Umfang gab es keine überbreite Seite oder abgeschnittenen Schaltflächentexte. Für schmale Ansichten wurden die im Test erfassten Bedienziele auf mindestens 44 × 44 CSS-Pixel kontrolliert.
-- axe-core prüfte 100 Ansichten und zwölf zusätzliche Fragebogenzustände in Chrome. Die gewählten Regeln meldeten keine Verletzungen. In den Hauptansichten blieben für axe 121 Farbkontraste unentscheidbar. Eine zweite Berechnung verwendete die Hintergrundebenen und bei der teiltransparenten Leiste die beiden extremen Untergründe. Das kleinste Verhältnis dieser Fälle war 6,09 zu 1. Die 41 definierten Farbpaare ergaben je Profil mindestens 4,94 zu 1.
+- axe-core prüfte 100 Ansichten und zwölf zusätzliche Fragebogenzustände in Chrome. Die gewählten Regeln meldeten keine Verletzungen. In den Hauptansichten blieben für axe 120 Farbkontraste unentscheidbar. Eine zweite Berechnung verwendete die Hintergrundebenen und bei der teiltransparenten Leiste die beiden extremen Untergründe. Das kleinste Verhältnis dieser Fälle war 6,09 zu 1. Die 41 definierten Farbpaare ergaben je Profil mindestens 4,94 zu 1.
 - Bei geöffneter Berichtsvorschau wurden die Mittelpunkte und Fokusversuche an 176 dahinterliegenden Navigationszielen geprüft. Alle blieben gesperrt. Die sechs Berichte waren bei 320 und 1.440 Pixeln in allen drei Browsern mit Tabulator, Bild auf und ab, Pos1, Ende und Escape bedienbar.
 - Die kleinen Bildschirmgrößen und Berührungen wurden im Browser simuliert. WebKit ist hier die Test-Engine. Physische Geräte, VoiceOver und die native Safari-App waren nicht Teil des Nachweises. Die Prüfung ist keine formelle WCAG-Abnahme.
 
@@ -80,6 +91,12 @@ npx playwright install chromium firefox webkit
 npm run build
 npm run format:check
 npm run qa:all
+~~~
+
+Für die zusätzliche Wechselprobe eine unveränderte HTML-Datei aus [Version 1.0.0](https://github.com/GodModeAI2025/isms-tool/releases/tag/v1.0.0) bereithalten. Das Prüfprogramm prüft deren SHA-256 vor der ersten Verwendung und arbeitet anschließend in einem eigenen temporären Verzeichnis.
+
+~~~sh
+QA_PREVIOUS_HTML="/Pfad/zur/alten/ISMS-Studio.html" QA_OUT=wechsel node tests/versionswechsel.mjs
 ~~~
 
 Die Prüfprogramme verwenden neue Profile, die Datei und einen nur lokal erreichbaren temporären HTTP-Ursprung. `CHROME` kann auf die lokale Chrome-Programmdatei zeigen. Diese Abnahme verwendete Google Chrome in der Chromium-Konfiguration. Der WebMCP-Test erfordert die entsprechende Testfunktion. Ohne die benötigte Browserunterstützung wird er nicht als bestanden gewertet.

@@ -8,6 +8,8 @@
 
 Wähle **Browser testen** in der oberen Leiste. Eigene Bereiche benötigen IndexedDB und Web Crypto. Die Prüfung informiert auch über optionale Fähigkeiten. Ein WebMCP-Hinweis oder eine ausstehende Bestätigung für dauerhaften Speicher verhindert die Arbeit mit einem verfügbaren lokalen Speicher nicht.
 
+Für die Variante mit einer privaten Schlüsseldatei gehe direkt zu [Post-Quanten-Schutz](#post-quanten-schutz). Für den bisherigen Schutz mit einer Passphrase folge diesen Schritten.
+
 1. Wähle **Eigener Bereich** in der Demo oder **Neuer Bereich** in der Bereichsauswahl.
 2. Trage Name, Verantwortung und Geltungsbereich ein. Beispiel für die Abgrenzung eines Systems wäre „Betrieb des internen Bestellportals einschließlich Sicherung und Wiederanlauf“.
 3. Verwende eine lange, einmalige Passphrase mit mindestens zwölf Zeichen. Hinterlege sie getrennt nach den Regeln deiner Organisation. Es gibt keine zentrale Wiederherstellung.
@@ -15,6 +17,26 @@ Wähle **Browser testen** in der oberen Leiste. Eigene Bereiche benötigen Index
 5. Ergänze unter **Geltungsbereich** die Grenzen, Beteiligten, Vorgaben, Zuständigkeiten und Bewertungskriterien. Lege fest, ab welchem Restwert eine weitere Entscheidung erforderlich ist.
 
 Am Desktop findest du alle Bereiche links. Auf einem schmalen Bildschirm öffnet **Mehr** die vollständige Navigation. Mit **⌘ K** oder **Strg K** suchst du über die Register hinweg. **Escape** schließt einen Dialog. Bei bearbeiteten Daten auf die Rückfrage achten.
+
+### Post-Quanten-Schutz
+
+Du kannst einen einzelnen Bereich oder eine Kopie für einen Empfänger mit einem Schlüsselpaar schützen. Es gibt keine automatische Umstellung. Vorhandene `.isms`-Dateien bleiben lesbar.
+
+1. Klicke oben auf den aktuellen Arbeitsbereich oder wähle auf dem Startbildschirm **Post-Quanten-Schutz**. Wähle **Schlüsselpaar erstellen** und bestätige eine lange, einzigartige Passphrase.
+2. Lade die **private Datei** (`.isms-key`) und die **öffentliche Datei** (`.isms-pub`) herunter. Bewahre die private Datei, ihre Sicherheitskopie, die Passphrase und die Datensicherungen getrennt auf. Gib nur die öffentliche Datei weiter. Die App hat keinen Ersatzschlüssel.
+3. Öffne **Schlüsseldatei prüfen** und wähle die private Datei und ihre Passphrase. Vergleiche den Fingerabdruck. Hier kannst du die zugehörige öffentliche Datei später erneut herunterladen.
+4. Über **Neuen Bereich schützen** kannst du mit einem leeren Bereich beginnen. Für bestehende Daten öffne den bisherigen Bereich, speichere alle offenen Eingaben und wähle **Geschützte Kopie anlegen**. Die Kopie enthält den gespeicherten Stand mit Verlauf, Papierkorb und Anhängen. Unbestätigte Entwürfe verbleiben im alten Bereich. Die ursprüngliche Demo bleibt unverschlüsselt.
+5. Lege die erste Sicherung (`.isms-pq`) an einem geschützten Ort ab. Öffne sie probeweise in einem zweiten Browserprofil über **Post-Quanten-Sicherung öffnen**. Wähle dazu die Sicherung, die private Schlüsseldatei und deren Passphrase. Öffne einen konkreten Eintrag und vergleiche seine Anhänge. Prüfe den gesicherten Stand, bevor du über die Aufbewahrung des Originals entscheidest.
+
+**Regelmäßig sichern.** Die Aktion **Sicherung erstellen** übernimmt den Schutz des geöffneten Arbeitsbereichs. Der Bereich ist beim nächsten Start mit „ML-KEM-768“ und seiner Kennung markiert. Du benötigst die passende private Datei und deren Passphrase zum Entsperren, zum Wiederherstellen und zum Löschen über die App.
+
+**Weitergabe.** Vereinbare einen zweiten vertrauenswürdigen Kontaktweg. Lass dir vom Empfänger nur die öffentliche Datei geben. Wähle **Für Empfänger sichern**. Vergleiche den vollständigen SHA-256-Fingerabdruck in allen 16 Gruppen mit der Anzeige des Empfängers. Bei Abweichung abbrechen. Die Datei enthält den gesamten gespeicherten Bestand inklusive Papierkorb. Sie wird auf dein Gerät heruntergeladen. Die Übermittlung organisierst du selbst. Wer den öffentlichen Schlüssel besitzt, kann Dateien für den Empfänger erstellen. Prüfe den Absender separat.
+
+**Schlüsselwechsel.** Erzeuge und prüfe ein neues Schlüsselpaar. Öffne den alten Bereich mit dem alten Schlüssel und lege eine geschützte Kopie mit dem neuen Schlüssel an. Frühere Sicherungen benötigen weiterhin den alten Schlüssel. **Kopie nur mit Passphrase** erzeugt ausdrücklich einen klassischen Bereich. Bei Verdacht auf Verlust prüfe, welche früheren Kopien noch im Umlauf sind.
+
+**Verlust.** Weder der öffentliche Schlüssel noch die Passphrase allein können die private Datei ersetzen. Ist der Bereich noch offen, kannst du eine neue geschützte Kopie mit einem anderen Schlüsselpaar erstellen. Ist er gesperrt und fehlen die nötigen Zugangsdaten, bleibt nur eine unabhängig lesbare Sicherung.
+
+[Verfahren und Dateiformate](SCHLUESSEL.md)
 
 ## 2. Einen realen Vorgang abbilden
 
@@ -96,6 +118,7 @@ Eine Änderung am freigegebenen Inhalt verlangt eine neue Prüfung. Frühere Inh
 
 | Ausgabe | Enthalten | Schutz |
 | --- | --- | --- |
+| **Post-Quanten-Sicherung** `.isms-pq` | Gespeicherter Arbeitsbereich, Verlauf, Papierkorb und Anhänge | Mit passender privater Datei und Passphrase wiederherstellbar |
 | **Sicherung** `.isms` | Gespeicherter Arbeitsbereich, Verlauf, Papierkorb und Anhänge | Mit Passphrase verschlüsselt, zur Wiederherstellung geeignet |
 | **Prüfpaket** `.zip` | HTML-Berichte, Register, Kalender und Prüfsummen. Anhänge aktiver Einträge nur auf ausdrückliche Auswahl. | Klartext, kann auch ohne Anhänge sensible Namen, Notizen und Dateiinformationen enthalten |
 | **HTML speichern** oder **Drucken / PDF** | Einzelner Bericht | Klartext, Umfang vor der Weitergabe kontrollieren |
@@ -104,7 +127,7 @@ Eine Änderung am freigegebenen Inhalt verlangt eine neue Prüfung. Frühere Inh
 
 Unter **Berichte** stehen Lagebericht, Anwendbarkeitserklärung, Risikobehandlungsplan, Auditbericht, Richtlinienmappe und Leitungsbewertungen bereit. Die Vorschau lässt sich mit der Tabulatortaste erreichen. Mit Bild auf und Bild ab kannst du darin blättern. Pos1 und Ende springen an den Rand. Escape führt zurück zur Auswahl. Wähle im Druckdialog ein PDF-Ziel. Wenn sich der Datenstand während der Vorschau geändert hat, prüfe die aktualisierte Version vor der Ausgabe.
 
-Für den Austausch eines vollständigen Arbeitsbereichs die gesicherte `.isms`-Datei verwenden. Das Prüfpaket dient der Einsicht. Die darin enthaltenen Prüfsummen helfen beim Dateivergleich. Sie sind keine Unterschrift und bestätigen keine Urheberschaft.
+Für den Austausch eines vollständigen Arbeitsbereichs die passende `.isms`- oder `.isms-pq`-Datei verwenden. Das Prüfpaket dient der Einsicht. Die darin enthaltenen Prüfsummen helfen beim Dateivergleich. Sie sind keine Unterschrift und bestätigen keine Urheberschaft.
 
 ## 6. Speichern, wechseln und wiederherstellen
 
@@ -117,15 +140,15 @@ Für den Austausch eines vollständigen Arbeitsbereichs die gesicherte `.isms`-D
 
 **Nach einem Abbruch.** Öffne dieselbe Datei im selben Profil. Entsperre den Bereich mit der passenden Kennung. Prüfe die angebotenen Entwürfe oder wähle **Geltungsbereich → Entwürfe**. Ein Entwurf wird erst mit dem Speichern zum regulären Eintrag. Hältst du denselben Bereich in mehreren Fenstern offen, werden gespeicherte Änderungen abgeglichen. Der Editor hält parallele Entwürfe auseinander. Beim Vergleich konkurrierender Änderungen die Felder sorgfältig prüfen. Die Wahl des eigenen Entwurfs übernimmt die gezeigte Fassung vollständig.
 
-**Beim Browserwechsel.** Öffne die HTML-App im Zielbrowser. Wähle die Bereichsauswahl und **Sicherung öffnen**. Lade die `.isms`-Datei mit der zugehörigen Passphrase. Die Wiederherstellung erzeugt einen zusätzlichen Bereich mit eigener Kennung. Alte und neue Kopie entwickeln sich unabhängig. Offene Eingabeentwürfe befinden sich ausschließlich im ursprünglichen Browserprofil. Benenne die neue Kopie nach Bedarf im Geltungsbereich um.
+**Beim Browserwechsel.** Öffne die HTML-App im Zielbrowser. Wähle die Bereichsauswahl und **Sicherung öffnen**. Lade die `.isms`-Datei mit der zugehörigen Passphrase. Bei `.isms-pq` wähle stattdessen **Post-Quanten-Sicherung öffnen** und verwende zusätzlich die private Datei. Die Wiederherstellung erzeugt einen zusätzlichen Bereich mit eigener Kennung. Alte und neue Kopie entwickeln sich unabhängig. Offene Eingabeentwürfe befinden sich ausschließlich im ursprünglichen Browserprofil. Benenne die neue Kopie nach Bedarf im Geltungsbereich um.
 
-**Bei Änderung der Passphrase.** Mit **Kopie mit neuer Passphrase** entsteht ein eigener Stand. Alte Sicherungen und der ursprüngliche Bereich behalten die alte Passphrase. Prüfe die neue Sicherung vor einer Löschung. Eine Demo lässt sich ebenfalls als geschützte Kopie übernehmen. Dabei bleibt die ursprüngliche Demo unverschlüsselt, bis du sie zurücksetzt oder entfernst.
+**Bei Änderung der klassischen Passphrase.** Mit **Kopie mit neuer Passphrase** entsteht ein eigener Stand. Alte Sicherungen und der ursprüngliche Bereich behalten die alte Passphrase. Prüfe die neue Sicherung vor einer Löschung. Eine Demo lässt sich ebenfalls als geschützte Kopie übernehmen. Dabei bleibt die ursprüngliche Demo unverschlüsselt, bis du sie zurücksetzt oder entfernst.
 
 **Bei Speicherproblemen.** Ein voller Browser-Speicher kann Schreibvorgänge verhindern. Bei einer Fehlermeldung ungespeicherte Eingaben separat sichern, den letzten gespeicherten Stand exportieren und den verfügbaren Platz prüfen. Beim Löschen der Browserdaten, im privaten Modus oder bei einem Geräteverlust kann der lokale Stand verloren gehen. Eine Speicherzusage des Browsers ersetzt keine Sicherung.
 
 ### Schutz und Grenzen
 
-- In eigenen Bereichen speichert die App die Nutzdaten, zugehörige Anhänge und Entwürfe verschlüsselt in IndexedDB. Sie verwendet die Browserfunktionen für AES-GCM mit 256 Bit und PBKDF2-HMAC-SHA-256 mit individuellem zufälligem Salz und 600.000 Durchläufen. Bereichskennung, Erstellzeit und technische Speicherinformationen bleiben sichtbar. Die [Quellen](../THIRD_PARTY_NOTICES.md) beschreiben die verwendeten Schnittstellen.
+- In eigenen Bereichen speichert die App die Nutzdaten, zugehörige Anhänge und Entwürfe verschlüsselt in IndexedDB. Sie verwendet die Browserfunktionen für AES-GCM mit 256 Bit und PBKDF2-HMAC-SHA-256 mit individuellem zufälligem Salz und 600.000 Durchläufen. Beim Post-Quanten-Schutz schützt diese Ableitung die private Datei. Der Datenschlüssel entsteht mit ML-KEM-768 und HKDF. Bereichskennung, Erstellzeit und technische Speicherinformationen inklusive des öffentlichen Fingerabdrucks bleiben sichtbar. Die [Quellen](../THIRD_PARTY_NOTICES.md) beschreiben die verwendeten Schnittstellen.
 - Im entsperrten Fenster kann jeder mit Zugang die geöffneten Inhalte lesen. Nutze ein vertrauenswürdiges Gerät und ein geeignetes, geschütztes Profil. Bei internem Hosting eine eigene vertrauenswürdige Webadresse verwenden. Seiten unter demselben Ursprung können denselben Browserspeicher nutzen.
 - Die Anwendung benötigt im normalen Betrieb keine Netzwerkverbindung. Externe Verweise wie GitHub öffnen erst auf Wunsch. Heruntergeladene Dokumente, die Zwischenablage, Browsererweiterungen, ein Assistent und Betriebssystemfunktionen liegen außerhalb der Speicherverschlüsselung. Prüfe fremde Anhänge vor dem Öffnen.
 - Bearbeitungszeit, Fälligkeit und Prüfmonitor verwenden die Geräteuhr. Verlauf und Entscheidungen dienen der Nachvollziehbarkeit innerhalb des Arbeitsbereichs. Sie sind kein revisionssicheres Archiv. Für getrennte Rollen, verbindliche Unterschriften, gemeinsame Arbeit über Geräte hinweg und gesetzliche Meldungen sind eigene organisatorische Abläufe nötig.
