@@ -1,0 +1,42 @@
+# ISMS Studio
+
+**Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
+
+[HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.0.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.0.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+
+![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
+
+## In drei Schritten starten
+
+1. **Datei öffnen.** Die heruntergeladene `ISMS-Studio.html` oder die `index.html` aus dem Repository in einem aktuellen Browser öffnen. Über „Browser testen“ lassen sich die Voraussetzungen prüfen. Für den Einstieg im Beispielbereich auf eine belegte Zelle der Risikomatrix klicken.
+2. **Eigene Daten trennen.** „Eigener Bereich“ wählen, Geltungsbereich und Verantwortung eintragen und eine starke Passphrase festlegen. Die Demo speichert unverschlüsselt. Die Passphrase eines eigenen Bereichs kann niemand zurücksetzen.
+3. **Regelmäßig sichern.** Den ersten Download aufbewahren. Nach Änderungen über „Sicherung erstellen“ eine aktuelle `.isms`-Datei getrennt vom Browserprofil ablegen. Die Wiederherstellung öffnet eine eigene Kopie.
+
+## Eine Kontrolle vom Risiko bis zum Bericht verfolgen
+
+Für einen kritischen Dienst wird ein Ausfall als Risiko erfasst. Eine zuständige Person erhält die Aufgabe, die Wiederherstellung zu proben. Der Prüfbericht belegt das Ergebnis. Sobald die Kontrolle und ein gültiger positiver Nachweis bestätigt sind, kann die Kontrolle als wirksam zählen. Läuft der Beleg ab, weist der Prüfmonitor darauf hin. Ein Klick führt zurück zum betroffenen Eintrag.
+
+| Aufgabe | Werkzeuge |
+| --- | --- |
+| Den Rahmen bestimmen | Getrennte Bereiche, Schutzbedarf für Vertraulichkeit, Integrität und Verfügbarkeit, Zuständigkeiten und Prüftermine |
+| Risiken behandeln | Ausgangs- und Restwerte in der 5×5-Matrix, Schwelle für eine zweite Entscheidung, Maßnahmen als Liste oder auf dem Board |
+| Anwendbarkeit erklären | 93 selbst formulierte Fragen zu Anhang A, eigene Kontrollen, separate Fragen zu den Kapiteln 4–10 sowie zu zehn Themen aus § 30 Abs. 2 BSIG |
+| Belege sammeln | Anhänge und Prüfsummen, lokale CSV-Auswertungen, ausfüllbare Offline-Fragebögen mit geschützter Rückgabe |
+| Prüfen und nachhalten | Richtlinien, Lieferanten, Vorfälle, Audits mit Prüfliste, Feststellungen, Ziele und Leitungsbewertungen |
+| Ergebnisse weitergeben | Sechs druckfähige Berichte, CSV-Register, Kalenderdatei und ZIP-Prüfpaket mit optionalen Anhängen |
+
+**Einsatzgrenzen.** Das Werkzeug unterstützt die eigene Beurteilung. Die Kennzahlen bewerten Einträge im gewählten Bereich. Sie geben weder einen Zertifizierungsstand noch eine rechtliche Einstufung an. Es gibt keine automatische Untersuchung von IT-Systemen, kein zentrales Benutzerverzeichnis und keinen Versand an Dritte. Freigaben sind lokale Prüfvermerke. Das Prüfpaket und die Berichte enthalten Klartext.
+
+## Entwicklung
+
+Für die fertige Datei genügen Browser und lokaler Speicher. Zum Bauen aus dem Quellcode wird Node.js ab 22.16 mit npm benötigt.
+
+~~~sh
+npm ci --ignore-scripts
+npm run build
+npm test
+~~~
+
+`src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
+
+Dieses Repository ist privat. Keine echten Register, Rückläufe, Prüfpakete, Passphrasen oder Sicherungen in die Versionsverwaltung aufnehmen.
