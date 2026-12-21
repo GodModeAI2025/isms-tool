@@ -15,7 +15,7 @@ export const i = (name, size = 18) =>
 export const brand = () =>
   `<div class="brand"><img width="34" height="34" alt="" src="${LOGO}"><span>ISMS Studio</span></div>`
 export const repo = () =>
-  `<a class="btn iconbtn flat repo" href="https://github.com/GodModeAI2025/isms-tool" rel="noopener noreferrer" target="_blank" aria-label="Projekt auf GitHub · öffnet neuen Tab" title="Privates Projekt auf GitHub">${i('github', 20)}</a>`
+  `<a class="btn iconbtn flat repo" href="https://github.com/GodModeAI2025/isms-tool" rel="noopener noreferrer" target="_blank" aria-label="Projekt auf GitHub · öffnet neuen Tab" title="Projekt auf GitHub">${i('github', 20)}</a>`
 export const attr = (name, value) => ` ${name}="${e(value)}"`
 export const aria = (t) => attr('aria-label', t)
 export const button = (act, html, id = '', cls = '', extra = '', x = '') =>

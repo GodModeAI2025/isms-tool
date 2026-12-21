@@ -2,7 +2,7 @@
 
 **Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
 
-[HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
 
 ![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
 
@@ -49,4 +49,4 @@ npm test
 
 `src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
 
-Dieses Repository ist privat. Keine echten Register, Rückläufe, Prüfpakete, Passphrasen oder Sicherungen in die Versionsverwaltung aufnehmen.
+**Daten vertraulich behandeln.** Halte echte Register, Rückläufe, Prüfpakete, Schlüsseldateien, Passphrasen und Sicherungen aus dem Repository heraus.

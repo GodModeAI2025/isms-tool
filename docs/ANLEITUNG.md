@@ -16,7 +16,7 @@ Für die Variante mit einer privaten Schlüsseldatei gehe direkt zu [Post-Quante
 4. Überprüfe, ob die erste Sicherung heruntergeladen wurde. Der Dateiname zeigt eine kurze Bereichskennung und das Datum. Der Name des Bereichs wird beim gesperrten Start ausgeblendet.
 5. Ergänze unter **Geltungsbereich** die Grenzen, Beteiligten, Vorgaben, Zuständigkeiten und Bewertungskriterien. Lege fest, ab welchem Restwert eine weitere Entscheidung erforderlich ist.
 
-Am Desktop findest du alle Bereiche links. Auf einem schmalen Bildschirm öffnet **Mehr** die vollständige Navigation. Mit **⌘ K** oder **Strg K** suchst du über die Register hinweg. **Escape** schließt einen Dialog. Bei bearbeiteten Daten auf die Rückfrage achten.
+Am Desktop findest du alle Bereiche links. Auf einem schmalen Bildschirm öffnet **Mehr** die vollständige Navigation. Tippe oben auf **Durchsuchen** oder auf die Lupe, um alle Register zu durchsuchen. Bei wenig Platz zeigt die Kopfzeile nur die Lupe. **⌘ K** und **Strg K** öffnen die Suche auch dann. **Escape** schließt einen Dialog. Bei bearbeiteten Daten auf die Rückfrage achten.
 
 ### Post-Quanten-Schutz
 

@@ -3,7 +3,7 @@
   "description": "ISMS Studio · Risiken, Anwendbarkeit und Audits in einer lokalen HTML-Datei",
   "private": true,
   "license": "UNLICENSED",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "engines": {
     "node": ">=22.16"
@@ -20,8 +20,9 @@
     "qa:relay": "node tests/questionnaire.mjs --wechsel",
     "qa:transfer": "node tests/transfer.mjs",
     "qa:visual": "node tests/visual.mjs",
+    "qa:search": "node tests/search.mjs",
     "qa:summary": "node tools/bilanz.mjs",
-    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:pq && npm run qa:summary",
+    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:search && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:pq && npm run qa:summary",
     "format": "prettier --write 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'",
     "format:check": "prettier --check 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'"
   },
