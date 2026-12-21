@@ -1,12 +1,12 @@
-# Prüfbericht für ISMS Studio 1.1.0
+# Prüfbericht für ISMS Studio 1.1.1
 
-**Geprüft am 21. Dezember 2026.** Alle 30 Fachtests und 122 Browserszenarien bestanden. Die Browserläufe verwendeten 134 getrennte Profile mit fiktiven Daten. Hinzu kommt eine separat gezählte Wechselprobe mit neun weiteren Profilen. Die Kennzahlen gelten ausschließlich für die folgende App-Datei.
+**Geprüft am 21. Dezember 2026.** Alle 30 Fachtests und 122 Browserszenarien bestanden. Die Browserläufe verwendeten 134 getrennte Profile mit fiktiven Daten. Die Prüfung der Kopfzeile mit zwölf Profilen und die Wechselprobe mit neun Profilen sind separat erfasst. Die Kennzahlen gelten ausschließlich für die folgende App-Datei.
 
 | Merkmal | Ergebnis |
 | --- | --- |
 | Datei | `index.html`, im Download `ISMS-Studio.html` |
-| Größe | 323.716 Bytes |
-| SHA-256 | `3a9fe7b8e0f792fec678ac3a50423daa76df4e79c00756f92d18d6a43d83db20` |
+| Größe | 324.145 Bytes |
+| SHA-256 | `d35da7515d50bdb3a11d954b6326164449a8e1738e3b3cdc002eab02b0b1661e` |
 | Browser | Google Chrome 159.0.8154.113, Playwright WebKit 27.2 und Firefox 162.0.1 |
 | Start | Lokale Datei und identische Auslieferung über einen temporären Webserver auf dem eigenen Gerät |
 | Protokollierte Bedienung | 5.355 vom Browser als vertrauenswürdig gekennzeichnete Aktivierungen von Schaltflächen, Links oder Klapptexten. Alle 71 in der zentralen Aktionsbehandlung verglichenen Aktionsnamen wurden beobachtet. |
@@ -56,6 +56,14 @@ Der [unabhängige Empfängertest](../tests/pq.test.mjs) lief in Node.js 24.19.0 
 **Zusätzliche Wechselprobe mit neun Profilen.** Der [Versionswechsel](../tests/versionswechsel.mjs) ist getrennt von der obigen Summe dokumentiert. Drei Sitzungen erstellten je einen klassischen Bereich mit Anhang in 1.0.0. Nach dem Wechsel zur aktuellen Datei am selben Ort blieb die Sicherung in Chrome, WebKit und Firefox jeweils bytegleich. Drei neue Profile lasen die alten Sicherungen ein und verschlüsselten sie für die beiden anderen Browser. Die drei Empfängerprofile öffneten alle sechs Dateien, verglichen jeweils die 49.500 Bytes des Anhangs und öffneten den erneut gesicherten Stand. [Einzelergebnisse und Prüfsummen](Versionswechsel.json)
 
 Die Prüfung belegt den getesteten Austausch und die Wiederherstellung. Es gab keine formale Validierung, Zertifizierung oder externe Prüfung der kryptografischen Implementierung. Zu Schlüsselverlust, Empfängerprüfung und Klartextausgaben siehe [Schutz und Grenzen](SCHLUESSEL.md#grenzen).
+
+## Suche auf Touchgeräten
+
+In Version 1.1.0 begrenzte die Regel für Touchgeräte die Suche auf 44 Pixel Breite. Bei 1.024 CSS-Pixeln verteilte Chrome „Durchsuchen“ auf elf Zeilen und „⌘ K“ auf zwei. Die Kopfzeile war dadurch rund 217 Pixel hoch. In Version 1.1.1 misst die Suche an derselben Stelle in allen drei Browsern 215 × 44 Pixel. Text und Tastenkürzel stehen in einer Zeile. Die Kopfzeile ist 64 Pixel hoch.
+
+Die [Prüfung der Kopfzeile](../tests/search.mjs) erfasst Textrechtecke, Zeilen, Abstände und das Ziel in der Mitte der Schaltfläche. Die zwölf Profile kombinieren drei Browser mit Maus oder Touch sowie lokaler Datei oder lokalem HTTP. Elf Breiten von 320 bis 1.440 CSS-Pixeln und Grundschriftgrößen von 100, 135 und 200 Prozent ergeben 396 Messungen.
+
+Beim Wechsel zwischen Hoch- und Querformat öffnete sich der Treffer „Supporteingang“ in allen zwölf Profilen. Auch die Suche bei ausgeblendeter Seitenleiste sowie das Öffnen mit ⌘ K und Strg K und das Schließen mit Escape wurden geprüft. Mit `npm run qa:search` lässt sich diese Prüfung separat ausführen. Die Messwerte stehen in `artifacts/Suche.json`.
 
 ## Bedienung und Gestaltung
 
