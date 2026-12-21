@@ -1,0 +1,12 @@
+boxes chart-no-axes-combined square-check-big shield-check paperclip files building-2 siren clipboard-list scan-search target presentation
+layout-dashboard activity chart-column settings-2 history trash-2
+calendar calendar-days filter list-filter chevron-down chevron-up chevron-left chevron-right chevrons-up-down chevrons-right
+arrow-right arrow-left arrow-up-right arrow-down arrow-up arrow-up-down arrow-down-to-line arrow-up-from-line
+circle-check circle-alert circle-x circle-dashed circle-help triangle-alert shield-alert shield-half shield-question-mark shield-ellipsis
+clock clock-3 timer alarm-clock bell circle-dot circle-play
+x check check-check plus minus menu search panels-top-left panel-left panel-left-close ellipsis
+file file-text file-lock file-key file-down file-up file-check file-plus-2 file-archive file-spreadsheet folder-closed folder-open archive
+pen-line pencil save copy download upload book-open external-link undo-2 rotate-ccw repeat-2 refresh-cw link-2 send inbox
+key-round lock-keyhole lock-keyhole-open eye eye-off database hard-drive monitor-check printer user-round users-round fingerprint
+list list-checks columns-3 grid-2x2 tags tag clipboard-check calendar-check laptop layers info chart-pie chart-no-axes-column-increasing
+badge-check notebook-pen messages-square split scale map-pin settings wand-sparkles grip-vertical network circle-plus stamp

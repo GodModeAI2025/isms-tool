@@ -1,0 +1,38 @@
+{
+  "name": "isms-tool",
+  "description": "ISMS Studio · Risiken, Anwendbarkeit und Audits in einer lokalen HTML-Datei",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "npm run check && node --test tests/*.test.mjs",
+    "qa": "node tests/run.mjs",
+    "qa:extras": "node tests/extras.mjs",
+    "qa:safety": "node tests/safety.mjs",
+    "qa:forms": "node tests/questionnaire.mjs",
+    "qa:relay": "node tests/questionnaire.mjs --wechsel",
+    "qa:transfer": "node tests/transfer.mjs",
+    "qa:visual": "node tests/visual.mjs",
+    "qa:summary": "node tools/bilanz.mjs",
+    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:summary",
+    "format": "prettier --write 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'",
+    "format:check": "prettier --check 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'"
+  },
+  "dependencies": {
+    "@primer/octicons": "19.44.0",
+    "fflate": "0.8.4",
+    "lucide": "1.94.0"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}
