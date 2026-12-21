@@ -3219,3 +3219,31 @@ body[aria-busy='true'] #sheet :is(button, input, select, textarea) {
     outline: 2px solid Highlight;
   }
 }
+
+.pq-fingerprint {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  color: var(--ink);
+  min-width: 0;
+}
+.pq-fingerprint strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+.pq-fingerprint code {
+  display: block;
+  font-family: ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  margin-top: 9px;
+  font-size: 0.91rem;
+  letter-spacing: 0.025em;
+  line-height: 1.55;
+  text-wrap: balance;
+  user-select: all;
+  overflow-wrap: anywhere;
+}

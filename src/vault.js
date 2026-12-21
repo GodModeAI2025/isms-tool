@@ -1,5 +1,6 @@
 import { uid, plain, ensure, safeString, collectFiles, validateData } from './model.js'
 import { now } from './rules.js'
+import { newProtection, accessProtection } from './pq.js'
 import {
   MB,
   fileLimit,
@@ -88,23 +89,42 @@ export async function validateAll(db) {
   for (const f of Object.values(db.files)) await fileBytes(f)
   return db
 }
-export async function seal(db, p) {
+export async function seal(db, p, publicFile = null) {
   validateData(db)
   const meta = {
     id: uid(),
     created: now(),
     rev: uid(),
     demo: db.demo,
-    salt: db.demo ? '' : base64(random(16))
+    salt: db.demo || publicFile !== null ? '' : base64(random(16))
   }
-  if (!db.demo) checkPassword(p, p)
-  const key = db.demo ? null : await derive(p, meta.salt)
+  let key = null
+  if (publicFile !== null) {
+    ensure(!db.demo && p === null, 'Für die Schlüsseldatei einen eigenen Arbeitsbereich anlegen.')
+    const protection = await newProtection(meta.id, publicFile)
+    meta.pq = protection.pq
+    key = protection.key
+  } else if (!db.demo) {
+    checkPassword(p, p)
+    key = await derive(p, meta.salt)
+  }
   const body = await pack(key, meta.id, meta.rev, db)
   return { meta, key, db, body }
 }
 export function backup(session) {
   const { meta, body } = session
   ensure(!meta.demo && body.cipher, 'Demo zuerst als geschützte Kopie anlegen.')
+  if (meta.pq)
+    return JSON.stringify({
+      format: 'isms-studio',
+      version: 2,
+      alg: 'AES-GCM-256',
+      id: meta.id,
+      rev: meta.rev,
+      pq: meta.pq,
+      iv: body.iv,
+      cipher: base64(body.cipher)
+    })
   return JSON.stringify({
     format: 'isms-studio',
     version: 1,
@@ -118,7 +138,7 @@ export function backup(session) {
     cipher: base64(body.cipher)
   })
 }
-export async function openBackup(s, p) {
+function readBackup(s) {
   ensure(typeof s === 'string' && s.length <= backupLimit, 'Die Sicherung überschreitet das Größenlimit.')
   let env
   try {
@@ -126,9 +146,29 @@ export async function openBackup(s, p) {
   } catch {
     throw new Error('Die Datei ist keine lesbare ISMS-Sicherung.')
   }
+  ensure(plain(env) && env.format === 'isms-studio', 'Unbekanntes Sicherungsformat.')
+  return env
+}
+export async function openPostQuantum(s, password, privateFile) {
+  const env = readBackup(s)
   ensure(
-    env?.format === 'isms-studio' &&
-      env.version === 1 &&
+    env.version === 2 && env.alg === 'AES-GCM-256' && plain(env.pq) && Object.keys(env).length === 8,
+    'Diese Datei ist keine Post-Quanten-Sicherung (.isms-pq).'
+  )
+  const { key, publicFile } = await accessProtection(env.id, env.pq, privateFile, password)
+  const db = await unpack(key, env.id, env.rev, { iv: env.iv, cipher: binary(env.cipher) })
+  ensure(db?.demo === false, 'Eine Beispieldatei ist keine geschützte Sicherung.')
+  await validateAll(db)
+  return { db, publicFile }
+}
+export async function openBackup(s, p) {
+  const env = readBackup(s)
+  ensure(
+    env.version !== 2,
+    'Für diese Post-Quanten-Sicherung die Schlüsseldatei und deren Passphrase wählen.'
+  )
+  ensure(
+    env.version === 1 &&
       env.iterations === iterations &&
       env.kdf === 'PBKDF2-SHA256' &&
       env.alg === 'AES-GCM-256',
@@ -139,9 +179,14 @@ export async function openBackup(s, p) {
   ensure(data?.demo === false, 'Eine Beispieldatei ist keine geschützte Sicherung.')
   return validateAll(data)
 }
-export async function decryptSlot(slot, p) {
+export async function decryptSlot(slot, p, privateFile = null) {
   const { meta, body } = slot
-  const key = meta.demo ? null : await derive(p, meta.salt)
+  ensure(!(meta.demo && meta.pq), 'Abweichender Schutzstatus.')
+  const key = meta.demo
+    ? null
+    : meta.pq
+      ? (await accessProtection(meta.id, meta.pq, privateFile, p)).key
+      : await derive(p, meta.salt)
   const db = await unpack(key, meta.id, meta.rev, body)
   ensure(db.demo === meta.demo, 'Abweichender Schutzstatus.')
   await validateAll(db)
@@ -275,7 +320,15 @@ export async function fresh(s) {
   const slot = await getSlot(s.meta.id)
   ensure(slot, 'Dieser Bereich wurde in einem anderen Fenster entfernt.')
   if (slot.meta.rev === s.meta.rev) return s
+  ensure(
+    slot.meta.id === s.meta.id &&
+      slot.meta.demo === s.meta.demo &&
+      slot.meta.salt === s.meta.salt &&
+      JSON.stringify(slot.meta.pq) === JSON.stringify(s.meta.pq),
+    'Der Schutz des Arbeitsbereichs hat sich geändert. Bitte neu öffnen.'
+  )
   const db = await unpack(s.key, slot.meta.id, slot.meta.rev, slot.body)
+  ensure(db?.demo === slot.meta.demo, 'Abweichender Schutzstatus.')
   await validateAll(db)
   return { ...slot, key: s.key, db }
 }

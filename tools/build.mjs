@@ -17,6 +17,19 @@ const lib = [
   ['@primer/octicons', 'Octicons · GitHub-Zeichen', 'MIT', 'https://github.com/primer/octicons'],
   ['fflate', 'fflate · ZIP-Dateien', 'MIT', 'https://github.com/101arrowz/fflate'],
   [
+    '@noble/post-quantum',
+    '@noble/post-quantum · ML-KEM-768',
+    'MIT',
+    'https://github.com/paulmillr/noble-post-quantum'
+  ],
+  ['@noble/hashes', '@noble/hashes · Hashfunktionen', 'MIT', 'https://github.com/paulmillr/noble-hashes'],
+  [
+    '@noble/curves',
+    '@noble/curves · Paketabhängigkeit',
+    'MIT',
+    'https://github.com/paulmillr/noble-curves'
+  ],
+  [
     'legal/Peilin-Wu.txt',
     'Apple Design Skill · Gestaltungshilfe',
     'MIT',
@@ -42,6 +55,9 @@ const sources = [
   ['§ 30 BSIG', 'https://www.gesetze-im-internet.de/bsig_2025/__30.html'],
   ['Richtlinie (EU) 2022/2555', 'https://eur-lex.europa.eu/eli/dir/2022/2555/2022-12-27/deu'],
   ['Web Crypto', 'https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey'],
+  ['FIPS 203 · ML-KEM', 'https://csrc.nist.gov/pubs/fips/203/final'],
+  ['NIST SP 800-227 · Schlüsselverkapselung', 'https://csrc.nist.gov/pubs/sp/800/227/final'],
+  ['HKDF', 'https://www.rfc-editor.org/rfc/rfc5869'],
   ['AES-GCM', 'https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams'],
   [
     'OWASP · Passwortspeicherung',

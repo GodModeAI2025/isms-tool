@@ -37,14 +37,14 @@ const deskNav = (s, ctx) => {
 export function navMobile(s, ctx) {
   return `<nav class="full-nav" aria-label="Bereiche">${deskNav(s, ctx)}${actionRow(b('areas', 'Bereiche', 'folder-open'), b('browser', 'Browser testen', 'monitor-check'), repo(), help())}</nav>`
 }
-export function frame(s, ctx, db, body, stored) {
+export function frame(s, ctx, db, body, stored, pq = false) {
   const demo = db.demo
   const nav = deskNav(s, ctx)
   const tabs = ['home', 'risk', 'task', 'control', 'more']
   const status = !stored ? 'Nur im Arbeitsspeicher' : demo ? 'Beispieldaten' : 'Lokal gespeichert'
   const toggle = button(
     'areas',
-    `${tileIcon(demo ? 'layers' : 'lock-keyhole', 'iris', 17)}<span class="space-title"><strong>${e(db.scope.title)}</strong> <small>${demo ? 'Beispieldaten' : 'Geschützt'}</small></span><span class="sr">Arbeitsbereich wechseln</span>${i('chevrons-up-down', 16)}`,
+    `${tileIcon(demo ? 'layers' : 'lock-keyhole', 'iris', 17)}<span class="space-title"><strong>${e(db.scope.title)}</strong> <small>${demo ? 'Beispieldaten' : pq ? 'ML-KEM-768' : 'Geschützt'}</small></span><span class="sr">Arbeitsbereich wechseln</span>${i('chevrons-up-down', 16)}`,
     '',
     'space',
     attr('title', db.scope.title + ' · Arbeitsbereich wechseln')
