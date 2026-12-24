@@ -44,7 +44,7 @@ Unter **Arbeitsbereiche → Unterschriften** lässt sich ein eigenes Unterschrif
 
 Namen, Dateinamen und Texte anderer stehen in einem beschrifteten Rahmen, getrennt vom Prüfergebnis der App. In Berichten gilt das erst, wenn der Bereich Unterschriften verwendet.
 
-Eine Unterschrift belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur nach eIDAS. Wem ein Schlüssel gehört, regelt die Organisation. Wer keine Unterschriften verwendet, speichert und exportiert wie bisher. Berichte und Prüfpakete sind dann unverändert, nur in den Ansichten der App stehen die Rahmen trotzdem. [So geht es](docs/ANLEITUNG.md#8-optional-unterschriften-verwenden)
+Eine Unterschrift belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur nach eIDAS. Wem ein Schlüssel gehört, regelt die Organisation. Wer keine Unterschriften verwendet, speichert und exportiert wie bisher. Berichte und Prüfpakete sind dann unverändert, nur in den Ansichten der App stehen die Rahmen trotzdem. Sobald ein Bereich Unterschriften verwendet, öffnen ihn Fassungen vor 1.2.0 nicht mehr. [So geht es](docs/ANLEITUNG.md#8-optional-unterschriften-verwenden)
 
 ## Eine Kontrolle vom Risiko bis zum Bericht verfolgen
 

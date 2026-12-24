@@ -1,4 +1,4 @@
-# Schlüsseldateien und Sicherungen in ISMS Studio 1.1
+# Schlüsseldateien und Sicherungen in ISMS Studio 1.2
 
 [Bedienung](ANLEITUNG.md#post-quanten-schutz) · [Prüfbericht](PRUEFUNG.md) · [Lizenzen](../THIRD_PARTY_NOTICES.md)
 
