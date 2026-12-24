@@ -1,6 +1,6 @@
 {
   "from": "6f7854392585af21ed9f37330487c6fe6d257eb2912cd189272029eff20b758a",
-  "to": "d35da7515d50bdb3a11d954b6326164449a8e1738e3b3cdc002eab02b0b1661e",
+  "to": "20b26d43f9e2aec0f7eabacef130196a371d856a78a61073e696461afdc2f74b",
   "attachment": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
   "bytes": 49500,
   "checks": [
@@ -12,13 +12,13 @@
         {
           "message": "Sicherung in 1.0.0 erstellt",
           "data": {
-            "sha": "eada900769bfd0398f33e96e71b7c739b6606a83222376e389d866aeb84cf536"
+            "sha": "caa4faaa5742fee1a3f956be611b9a5014ee576f97adf5bb063368b53521bd66"
           }
         },
         {
           "message": "Gleicher Speicherort, identischer klassischer Download nach Versionswechsel",
           "data": {
-            "sha": "eada900769bfd0398f33e96e71b7c739b6606a83222376e389d866aeb84cf536"
+            "sha": "caa4faaa5742fee1a3f956be611b9a5014ee576f97adf5bb063368b53521bd66"
           }
         },
         {
@@ -34,13 +34,13 @@
         {
           "message": "Sicherung in 1.0.0 erstellt",
           "data": {
-            "sha": "edba133c7994b467848d5fa1b8382e43e6e6af3f71002c5f9d4406badaffe187"
+            "sha": "3b0739e17ef63705203f01edfb50cac4e98c04f3bde41d83097237d358c13db6"
           }
         },
         {
           "message": "Gleicher Speicherort, identischer klassischer Download nach Versionswechsel",
           "data": {
-            "sha": "edba133c7994b467848d5fa1b8382e43e6e6af3f71002c5f9d4406badaffe187"
+            "sha": "3b0739e17ef63705203f01edfb50cac4e98c04f3bde41d83097237d358c13db6"
           }
         },
         {
@@ -50,19 +50,19 @@
     },
     {
       "engine": "firefox",
-      "version": "162.0.1",
+      "version": "162.0",
       "actions": 19,
       "steps": [
         {
           "message": "Sicherung in 1.0.0 erstellt",
           "data": {
-            "sha": "714c169e30c6d51b6caf1528a061e5c692b349bcff9438f98bf2741b5624db3f"
+            "sha": "e5dac140523a28d1b2bca10e34f460a5617f69db060fefec50e5a8bbd7e21c8b"
           }
         },
         {
           "message": "Gleicher Speicherort, identischer klassischer Download nach Versionswechsel",
           "data": {
-            "sha": "714c169e30c6d51b6caf1528a061e5c692b349bcff9438f98bf2741b5624db3f"
+            "sha": "e5dac140523a28d1b2bca10e34f460a5617f69db060fefec50e5a8bbd7e21c8b"
           }
         },
         {
@@ -81,13 +81,13 @@
         {
           "message": "Sicherung für webkit mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "13f272541a70540dc18c92d2f4665a5de9e03cf6054cb2764d6fdc0ae4b4246e"
+            "sha": "08ff3da555000b09c2f93148b82f1832dacd13f9e2e74efdaa5eff2d9f066e0a"
           }
         },
         {
           "message": "Sicherung für firefox mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "7ab8a41b29c78b43de1b5387afc877321ded6ec540749cfc79337523c4bcce15"
+            "sha": "1463a5f6c970bec2cc9c909e8fb60a0bfe6c1e99c65d20b92cb7df0b982d33f9"
           }
         }
       ]
@@ -103,20 +103,20 @@
         {
           "message": "Sicherung für chromium mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "9c2d4f423149b06a600f7c31aac7c89b50ec0a904832f685b06b8a9b70b3a435"
+            "sha": "67795e93486d2b34efbcfd462bc45f7abc5b40cebbe6f0f25d07b9d3aa547aeb"
           }
         },
         {
           "message": "Sicherung für firefox mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "d72b020126ef2a342dc1887388ffd1987c094e1b0e19dc285c27b014f2cc7572"
+            "sha": "02c7308636c8bb6e093c7446267d29c0b01c399d6d19da5e871e24c376604ee9"
           }
         }
       ]
     },
     {
       "engine": "firefox",
-      "version": "162.0.1",
+      "version": "162.0",
       "actions": 13,
       "steps": [
         {
@@ -125,13 +125,13 @@
         {
           "message": "Sicherung für chromium mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "5c4869cd13223d23f10a8169ee4b699461cef44912dab53a1e282168b2936e68"
+            "sha": "d91c9790865ef350726c1893e2e01fa4d3a6345f807d77f152431f2a9a4810ff"
           }
         },
         {
           "message": "Sicherung für webkit mit identischen Einträgen und Anhängen",
           "data": {
-            "sha": "7d31e4abc52ba34e5067cbb3fd5c63f0f0ba15cf772399310fa19799913cf7ac"
+            "sha": "6897a8a21a5bb9ba7950720058d516db62b853a86a2eb7834ba324c2ac868da6"
           }
         }
       ]
@@ -144,17 +144,17 @@
         {
           "message": "Von webkit übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "9c2d4f423149b06a600f7c31aac7c89b50ec0a904832f685b06b8a9b70b3a435",
+            "sent": "67795e93486d2b34efbcfd462bc45f7abc5b40cebbe6f0f25d07b9d3aa547aeb",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "70ba652e012439221314b2fe63a893daac5ce670aab1f4ecb752cb8aa7b3d221"
+            "newBackup": "9feafe4a03a7d82b930cab1242471be0206454f374ca5b648c4c11786cffb143"
           }
         },
         {
           "message": "Von firefox übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "5c4869cd13223d23f10a8169ee4b699461cef44912dab53a1e282168b2936e68",
+            "sent": "d91c9790865ef350726c1893e2e01fa4d3a6345f807d77f152431f2a9a4810ff",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "34295e499dbbbf6a735a3cc26e7b880d4b81304c20dac1fb479e805da1f79019"
+            "newBackup": "cf601d3c5d8fd912eb510dc25aa24caa3f8f91a8eac4b50c03f2a52aa6b40295"
           }
         }
       ]
@@ -167,40 +167,40 @@
         {
           "message": "Von chromium übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "13f272541a70540dc18c92d2f4665a5de9e03cf6054cb2764d6fdc0ae4b4246e",
+            "sent": "08ff3da555000b09c2f93148b82f1832dacd13f9e2e74efdaa5eff2d9f066e0a",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "ea12f72e9d12766593bf91e2c4d893f332edefbf2283e8bb67558018f5430f52"
+            "newBackup": "0151837b797dcfd874ab2dcb93e5380683baeae31f4e79ab44f7bc663466f34d"
           }
         },
         {
           "message": "Von firefox übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "7d31e4abc52ba34e5067cbb3fd5c63f0f0ba15cf772399310fa19799913cf7ac",
+            "sent": "6897a8a21a5bb9ba7950720058d516db62b853a86a2eb7834ba324c2ac868da6",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "dbb2fb4b8e6484e4d2f54ee8abdbc72aba4e746c37091bb0482ce2da5b9f0636"
+            "newBackup": "2be99b0c76d61e8a29e0d0d0afdbefca6e14eb66d6e3cb4610b16f887fae65d4"
           }
         }
       ]
     },
     {
       "engine": "firefox",
-      "version": "162.0.1",
+      "version": "162.0",
       "actions": 24,
       "steps": [
         {
           "message": "Von chromium übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "7ab8a41b29c78b43de1b5387afc877321ded6ec540749cfc79337523c4bcce15",
+            "sent": "1463a5f6c970bec2cc9c909e8fb60a0bfe6c1e99c65d20b92cb7df0b982d33f9",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "1453a09b6c11260a1f23da2527b00fa7b56813b42a1a702d921a427a2c04217b"
+            "newBackup": "a067ed2fde303262d0aa36a5dd4b36c3352306ab18aab3e0999aa3ffca681930"
           }
         },
         {
           "message": "Von webkit übernommen, Anhang bytegleich und neue Sicherung erneut geöffnet",
           "data": {
-            "sent": "d72b020126ef2a342dc1887388ffd1987c094e1b0e19dc285c27b014f2cc7572",
+            "sent": "02c7308636c8bb6e093c7446267d29c0b01c399d6d19da5e871e24c376604ee9",
             "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-            "newBackup": "fb83cf3cef15a84c75009bfeb606ae589c0ae08bd6908644c496940655fb9873"
+            "newBackup": "cd7a314dca6db2f1f448d9bfde00d823b66633d0dc474c1dc7604cc2f30d6713"
           }
         }
       ]
@@ -208,34 +208,34 @@
   ],
   "received": {
     "webkit-chromium": {
-      "sent": "9c2d4f423149b06a600f7c31aac7c89b50ec0a904832f685b06b8a9b70b3a435",
+      "sent": "67795e93486d2b34efbcfd462bc45f7abc5b40cebbe6f0f25d07b9d3aa547aeb",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "70ba652e012439221314b2fe63a893daac5ce670aab1f4ecb752cb8aa7b3d221"
+      "newBackup": "9feafe4a03a7d82b930cab1242471be0206454f374ca5b648c4c11786cffb143"
     },
     "firefox-chromium": {
-      "sent": "5c4869cd13223d23f10a8169ee4b699461cef44912dab53a1e282168b2936e68",
+      "sent": "d91c9790865ef350726c1893e2e01fa4d3a6345f807d77f152431f2a9a4810ff",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "34295e499dbbbf6a735a3cc26e7b880d4b81304c20dac1fb479e805da1f79019"
+      "newBackup": "cf601d3c5d8fd912eb510dc25aa24caa3f8f91a8eac4b50c03f2a52aa6b40295"
     },
     "chromium-webkit": {
-      "sent": "13f272541a70540dc18c92d2f4665a5de9e03cf6054cb2764d6fdc0ae4b4246e",
+      "sent": "08ff3da555000b09c2f93148b82f1832dacd13f9e2e74efdaa5eff2d9f066e0a",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "ea12f72e9d12766593bf91e2c4d893f332edefbf2283e8bb67558018f5430f52"
+      "newBackup": "0151837b797dcfd874ab2dcb93e5380683baeae31f4e79ab44f7bc663466f34d"
     },
     "firefox-webkit": {
-      "sent": "7d31e4abc52ba34e5067cbb3fd5c63f0f0ba15cf772399310fa19799913cf7ac",
+      "sent": "6897a8a21a5bb9ba7950720058d516db62b853a86a2eb7834ba324c2ac868da6",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "dbb2fb4b8e6484e4d2f54ee8abdbc72aba4e746c37091bb0482ce2da5b9f0636"
+      "newBackup": "2be99b0c76d61e8a29e0d0d0afdbefca6e14eb66d6e3cb4610b16f887fae65d4"
     },
     "chromium-firefox": {
-      "sent": "7ab8a41b29c78b43de1b5387afc877321ded6ec540749cfc79337523c4bcce15",
+      "sent": "1463a5f6c970bec2cc9c909e8fb60a0bfe6c1e99c65d20b92cb7df0b982d33f9",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "1453a09b6c11260a1f23da2527b00fa7b56813b42a1a702d921a427a2c04217b"
+      "newBackup": "a067ed2fde303262d0aa36a5dd4b36c3352306ab18aab3e0999aa3ffca681930"
     },
     "webkit-firefox": {
-      "sent": "d72b020126ef2a342dc1887388ffd1987c094e1b0e19dc285c27b014f2cc7572",
+      "sent": "02c7308636c8bb6e093c7446267d29c0b01c399d6d19da5e871e24c376604ee9",
       "extracted": "faae8ec6690e39a0037ee8f67a84fb151fc7b1e34df39a451010bcdcd1338136",
-      "newBackup": "fb83cf3cef15a84c75009bfeb606ae589c0ae08bd6908644c496940655fb9873"
+      "newBackup": "cd7a314dca6db2f1f448d9bfde00d823b66633d0dc474c1dc7604cc2f30d6713"
     }
   }
 }

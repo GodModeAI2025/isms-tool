@@ -101,7 +101,7 @@ export function pickLinks(ctx, k, selected = [], omit = '', q = '', group = '', 
     .join('')
   const groupChoice = answer
     ? ''
-    : `<label class="picker"><span class="sr">Register einschränken</span><select id="link-kind">${options([['', 'Alle Register'], ...keys.map((t) => [t, collection(t)])], group)}</select>${i('chevron-down', 16)}</label>`
+    : `<label class="picker"><span class="sr">Register einschränken</span><select id="link-kind" autocomplete="off">${options([['', 'Alle Register'], ...keys.map((t) => [t, collection(t)])], group)}</select>${i('chevron-down', 16)}</label>`
   return `<div id="link-list" class="link-list"><div class="chips">${chips}</div><div class="link-filters"><label class="filter-text">${i('search', 16)}<input type="search" id="link-search" value="${e(q)}" placeholder="Titel oder Kennung" aria-label="Auswahl durchsuchen"></label>${groupChoice}</div>
  <div class="picks">${remaining.map((r) => button('link', i(symbols[r.type], 16) + '<span>' + e(showName(r)) + '</span>' + i('plus', 15), r.id, 'flat pick', aria('Auswählen · ' + showName(r)))).join('') || hint('Keine weiteren Treffer.')}</div>
  <div class="between"><span role="status" class="fine">${included.length} ausgewählt · ${remaining.length} verfügbar</span>${answer && remaining.length ? b('pick-visible', 'Treffer hinzufügen', 'plus', '', 'small', '', '') : ''}</div></div>`

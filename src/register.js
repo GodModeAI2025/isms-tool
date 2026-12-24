@@ -245,7 +245,7 @@ export function board(ctx, rows) {
             (r) => `<article class="ticket" draggable="${!done(r)}" data-task="${r.id}">
    ${button('open', `<span class="between"><span class="fine">${e(r.code)}</span>${priorityChip(r.priority)}</span><strong>${e(r.title)}</strong><span>${person(r.owner)}</span>${dateOf(ctx, r)}`, r.id, 'ticket-link')}
    ${done(r) ? stateChip(ctx, r) : r.decision?.ok === false ? b('open', 'Zurückgegeben', 'circle-alert', r.id, 'flat text red') : ''}
-   ${done(r) ? '' : `<label class="picker"><span class="sr">Status für ${e(showName(r))}</span><select data-task-state="${r.id}">${options(taskStates, r.status)}</select>${i('chevron-down', 16)}</label>`}
+   ${done(r) ? '' : `<label class="picker"><span class="sr">Status für ${e(showName(r))}</span><select data-task-state="${r.id}" autocomplete="off">${options(taskStates, r.status)}</select>${i('chevron-down', 16)}</label>`}
    </article>`
           )
           .join('') || '<span class="fine">Keine Maßnahmen</span>'

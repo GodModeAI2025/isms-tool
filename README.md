@@ -2,7 +2,7 @@
 
 **Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
 
-[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.2/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.2/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
 
 ![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
 
@@ -11,6 +11,17 @@
 1. **Datei öffnen.** Die heruntergeladene `ISMS-Studio.html` oder die `index.html` aus dem Repository in einem aktuellen Browser öffnen. Über „Browser testen“ lassen sich die Voraussetzungen prüfen. Für den Einstieg im Beispielbereich auf eine belegte Zelle der Risikomatrix klicken.
 2. **Eigene Daten trennen.** Für den klassischen Schutz „Eigener Bereich“ wählen, Geltungsbereich und Verantwortung eintragen und eine starke Passphrase festlegen. Für einen Bereich mit Schlüsseldatei die Bereichsauswahl öffnen und „Post-Quanten-Schutz“ wählen. Die Demo speichert unverschlüsselt. Die Passphrase eines eigenen Bereichs kann niemand zurücksetzen.
 3. **Regelmäßig sichern.** Den ersten Download aufbewahren. Nach Änderungen über „Sicherung erstellen“ eine aktuelle `.isms`- oder `.isms-pq`-Datei getrennt vom Browserprofil ablegen. Die Wiederherstellung öffnet eine eigene Kopie.
+
+## Wenn du schon mit 1.1.1 oder älter gearbeitet hast
+
+Bis Version 1.1.1 schrieb Firefox mehrzeilige Texte und Auswahllisten beim Ausfüllen oder Bearbeiten, teils schon beim Öffnen eines Eintrags, lesbar in sein Profil auf der Festplatte. Das galt auch für verschlüsselte Bereiche und für den ausfüllbaren Fragebogen. Einzeilige Felder und Passphrasen waren nicht dabei. Chrome legte auf diese Weise die Person ab, die im Registerfilter ausgewählt war. Seit Version 1.1.2 ist das behoben, alte Reste räumt das Update aber nicht weg.
+
+Erstelle vor dem Aufräumen eine Sicherung. **In beiden Browsern ist im Löschdialog von Haus aus auch das Häkchen für Cookies und Website-Daten gesetzt. Nimm es heraus, sonst löschst du deine Bereiche mit.**
+
+- **Firefox:** Im Menü „Chronik“ auf „Neueste Chronik löschen…“ gehen und „Gesamter Zeitraum“ wählen. Bei „Cookies und Website-Daten“ und den übrigen Punkten das Häkchen entfernen, nur „Browser- und Download-Chronik“ bleibt angehakt. Nach dem Löschen Firefox einmal beenden.
+- **Chrome:** In den Einstellungen unter „Datenschutz und Sicherheit“ auf „Browserdaten löschen“ gehen und über „Mehr“ die „Gesamte Zeit“ wählen. Bei „Cookies und andere Websitedaten“ und den übrigen Punkten das Häkchen entfernen, nur „Browserverlauf“ bleibt angehakt. Nach dem Löschen Chrome neu starten und wieder beenden.
+
+Noch offene Fragebögen über „HTML erneut laden“ neu ausgeben. [Messung und Einzelheiten](docs/PRUEFUNG.md#eingaben-im-browserprofil)
 
 ## Mit einer Schlüsseldatei arbeiten
 
