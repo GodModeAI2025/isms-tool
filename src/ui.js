@@ -1,6 +1,7 @@
 import { symbols, showName, nameOf, displayField, priority } from './schema.js'
 
 import { deDate, deTime, band, tones } from './rules.js'
+import { reveal } from './input.js'
 export const e = (s) =>
   String(s ?? '')
     .replaceAll('&', '&amp;')
@@ -38,12 +39,22 @@ export const hint = (t) => '<p class="hint">' + e(t) + '</p>'
 export const actionRow = (...list) => `<div class="actions">${list.join('')}</div>`
 export const empty = (title, text, action = '', symbol = 'inbox') =>
   `<div class="empty">${tileIcon(symbol, 'plain', 24)}<h3>${e(title)}</h3>${text ? hint(text) : ''}${action}</div>`
-export const hr = (txt, tail = '', el = 'h3') =>
-  `<div class="between"><${el}>${e(txt)}</${el}>${tail}</div>`
+export const headRow = (html, tail = '', el = 'h3') =>
+  `<div class="between"><${el}>${html}</${el}>${tail}</div>`
+export const hr = (txt, tail, el) => headRow(e(txt), tail, el)
 export const linkEntry = (r, cls = 'flat text') => b('open', showName(r), symbols[r.type], r.id, cls)
 export const pairs = (items) =>
   `<dl class="facts">${items.map(([t, h, wide]) => `<div${wide ? ' class="wide"' : ''}><dt>${e(t)}</dt><dd>${h || '–'}</dd></div>`).join('')}</dl>`
 export const pre = (t) => `<span class="pre">${e(t)}</span>`
+// Namen, Dateinamen und Antworten aus fremder Hand. Beschriftung und Rahmen trennen sie vom Text der App.
+export const bdi = (t, lines) => `<bdi>${e(reveal(t, lines))}</bdi>`
+export const foreign = (label, t, lines) =>
+  `<span class="foreign">${label ? `<small>${e(label)}</small>` : ''}${bdi(t, lines)}</span>`
+// Im Verlauf folgt auf die Aktion der App oft ein eingetragener Name, etwa der eines Schlüssels.
+export const logAction = (l) => bdi(l.action.split(' · ', 1)[0])
+export const logNames = ({ action, actor }) =>
+  (action.includes(' · ') ? foreign('Angabe zum Ereignis', action.slice(action.indexOf(' · ') + 3)) : '') +
+  (actor ? foreign('Prüfende Person', actor) : '')
 export const pct = (n, total) => (total ? Math.round((100 * n) / total) + ' %' : '–')
 export const nice = (n) => Number(n).toLocaleString('de-DE', { maximumFractionDigits: 6 })
 export const who = (x) =>

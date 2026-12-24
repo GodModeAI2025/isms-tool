@@ -2,7 +2,7 @@
 
 **Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
 
-[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.2/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.2/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.2.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.2.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
 
 ![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
 
@@ -33,6 +33,19 @@ Unter **Arbeitsbereiche → Post-Quanten-Schutz** ein Schlüsselpaar erstellen. 
 
 [Einrichtung und Wiederherstellung](docs/ANLEITUNG.md#post-quanten-schutz) · [Technisches Dateiformat](docs/SCHLUESSEL.md)
 
+## Unterschreiben, wenn es gebraucht wird
+
+Unter **Arbeitsbereiche → Unterschriften** lässt sich ein eigenes Unterschriftspaar erstellen. Die private Datei (`.isms-sign-key`) und ihre Passphrase werden bei jeder Unterschrift abgefragt und nicht gespeichert. Die öffentliche Datei (`.isms-sign-pub`) wird im Bereich mit selbst vergebenem Namen und verglichenem Fingerabdruck hinterlegt. Ab dann bieten Freigaben und Prüfpakete eine Unterschrift an.
+
+- **Freigaben** zeigen, ob die Unterschrift den heutigen Inhalt des Eintrags noch abdeckt. Bei Kontrollen gilt das auch für die geprüften Nachweise.
+- **Prüfpakete** erhalten auf Wunsch eine Unterschrift über das Verzeichnis aller Dateien. Beim Prüfen nennt die App fehlende, zusätzliche und geänderte Dateien. Eine ZIP-Datei, die andere Programme anders auspacken könnten, weist sie ab.
+- **Sicherungen** bleiben unverändert. Die Unterschrift liegt als eigene Datei (`.isms-sig`) daneben.
+- **Fragebögen** können so ausgegeben werden, dass die antwortende Stelle ihre Rückgabe unterschreibt. Die Unterschrift bleibt am Fragebogen und wird bei jeder Anzeige neu geprüft. Fingerabdruck und öffentliche Datei zeigt der Bogen nach jeder Unterschrift und auf Wunsch erneut.
+
+Namen, Dateinamen und Texte anderer stehen in einem beschrifteten Rahmen, getrennt vom Prüfergebnis der App. In Berichten gilt das erst, wenn der Bereich Unterschriften verwendet.
+
+Eine Unterschrift belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur nach eIDAS. Wem ein Schlüssel gehört, regelt die Organisation. Wer keine Unterschriften verwendet, speichert und exportiert wie bisher. Berichte und Prüfpakete sind dann unverändert, nur in den Ansichten der App stehen die Rahmen trotzdem. Sobald ein Bereich Unterschriften verwendet, öffnen ihn Fassungen vor 1.2.0 nicht mehr. [So geht es](docs/ANLEITUNG.md#8-optional-unterschriften-verwenden)
+
 ## Eine Kontrolle vom Risiko bis zum Bericht verfolgen
 
 Für einen kritischen Dienst wird ein Ausfall als Risiko erfasst. Eine zuständige Person erhält die Aufgabe, die Wiederherstellung zu proben. Der Prüfbericht belegt das Ergebnis. Sobald die Kontrolle und ein gültiger positiver Nachweis bestätigt sind, kann die Kontrolle als wirksam zählen. Läuft der Beleg ab, weist der Prüfmonitor darauf hin. Ein Klick führt zurück zum betroffenen Eintrag.
@@ -46,7 +59,7 @@ Für einen kritischen Dienst wird ein Ausfall als Risiko erfasst. Eine zuständi
 | Prüfen und nachhalten | Richtlinien, Lieferanten, Vorfälle, Audits mit Prüfliste, Feststellungen, Ziele und Leitungsbewertungen |
 | Ergebnisse weitergeben | Sechs druckfähige Berichte, CSV-Register, Kalenderdatei und ZIP-Prüfpaket mit optionalen Anhängen |
 
-**Einsatzgrenzen.** Das Werkzeug unterstützt die eigene Beurteilung. Die Kennzahlen bewerten Einträge im gewählten Bereich. Sie geben weder einen Zertifizierungsstand noch eine rechtliche Einstufung an. Es gibt keine automatische Untersuchung von IT-Systemen, kein zentrales Benutzerverzeichnis und keinen Versand an Dritte. Freigaben sind lokale Prüfvermerke. Das Prüfpaket und die Berichte enthalten Klartext.
+**Einsatzgrenzen.** Das Werkzeug unterstützt die eigene Beurteilung. Die Kennzahlen bewerten Einträge im gewählten Bereich. Sie geben weder einen Zertifizierungsstand noch eine rechtliche Einstufung an. Es gibt keine automatische Untersuchung von IT-Systemen, kein zentrales Benutzerverzeichnis und keinen Versand an Dritte. Freigaben ohne Unterschrift sind lokale Prüfvermerke mit selbst angegebenem Namen. Das Prüfpaket und die Berichte enthalten Klartext.
 
 ## Entwicklung
 
@@ -58,6 +71,6 @@ npm run build
 npm test
 ~~~
 
-`src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
+`src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen in zwei Fassungen (ohne und mit Unterschrift) und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
 
-**Daten vertraulich behandeln.** Halte echte Register, Rückläufe, Prüfpakete, Schlüsseldateien, Passphrasen und Sicherungen aus dem Repository heraus.
+**Daten vertraulich behandeln.** Halte echte Register, Rückläufe, Prüfpakete, Schlüssel- und Unterschriftsdateien, Passphrasen und Sicherungen aus dem Repository heraus.

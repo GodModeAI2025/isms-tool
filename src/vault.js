@@ -138,7 +138,7 @@ export function backup(session) {
     cipher: base64(body.cipher)
   })
 }
-function readBackup(s) {
+export function readBackup(s) {
   ensure(typeof s === 'string' && s.length <= backupLimit, 'Die Sicherung überschreitet das Größenlimit.')
   let env
   try {

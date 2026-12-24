@@ -1,7 +1,9 @@
 // Eigenständiges Antwortblatt. Keine Abhängigkeit vom Datenspeicher der Hauptanwendung.
-import { ensure, plain, safeString } from './input.js'
+import { ensure, plain, reveal, safeString } from './input.js'
 import { secure } from './codec.js'
 import { draftType, answerType, protectReturn, openReturn, fileSize } from './returns.js'
+import { digest, groups, makeSigner, openSigner, signBox, signedType, signLimit } from './signing.js'
+// SIGN setzt der Build. Ohne diese Fassung enthält das Antwortblatt keinen Code zum Unterschreiben.
 const $ = (q) => document.querySelector(q)
 const f = $('#survey'),
   d = $('#date'),
@@ -21,12 +23,27 @@ function label(el, text) {
   l.append(text, el)
   return l
 }
+// Titel und Fragen stammen von der fragenden Stelle. Neben Unterschriften steht das eigens dabei.
+function foreign(text, lines) {
+  const el = document.createElement('bdi')
+  el.textContent = reveal(text, lines)
+  return el
+}
 const controls = query.items.map((q, j) => {
   const fieldset = document.createElement('fieldset')
   const header = document.createElement('legend')
-  header.textContent = j + 1 + ' · ' + q.ref + ' · ' + q.title
+  const title = q.ref + ' · ' + q.title
   const question = document.createElement('p')
-  question.textContent = q.question
+  if (SIGN) {
+    const from = document.createElement('small')
+    from.textContent = 'Wortlaut der fragenden Stelle'
+    header.append(j + 1 + ' · ', foreign(title))
+    question.className = 'foreign'
+    question.append(from, foreign(q.question, true))
+  } else {
+    header.textContent = j + 1 + ' · ' + title
+    question.textContent = q.question
+  }
   const choice = document.createElement('select')
   for (const v of options) choice.add(new Option(v || 'Auswählen …', v))
   const area = document.createElement('textarea')
@@ -41,7 +58,10 @@ const controls = query.items.map((q, j) => {
 })
 let dirty = false,
   op = '',
-  request = 0
+  request = 0,
+  holding
+// Ein neues Paar ist erst nach dem Laden der privaten Datei sicher. Andere Aktionen ändern daran nichts.
+let unsaved = false
 function update() {
   const n = controls.filter((c) => c.choice.value && c.area.value.trim()).length
   $('#count').textContent = n + ' von ' + query.items.length + ' beantwortet'
@@ -111,6 +131,43 @@ function download(name, data) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
+async function takeSigner() {
+  const file = $('#signfile').files[0],
+    pass = $('#signpass').value
+  if (!file) {
+    ensure(!pass, 'Zum Unterschreiben die private Unterschriftsdatei auswählen.')
+    return null
+  }
+  ensure(file.size <= signLimit, 'Bitte eine gültige Unterschriftsdatei bis 16 KB wählen.')
+  return openSigner(await file.text(), pass)
+}
+// Unterschrieben wird genau die Rückgabe samt Prüfsumme der gestellten Fragen, danach erst verschlüsselt.
+const signed = (signer, content) => ({
+  format: signedType,
+  id: content.id,
+  ...signBox(signer, 'antwort', {
+    ...content,
+    fragen: digest(JSON.stringify(query.items)),
+    zeitpunkt: new Date().toISOString()
+  })
+})
+// Ohne private Datei stehen hier Fingerabdruck und öffentliche Datei eines vorhandenen Paares.
+function offerKeys(keys) {
+  if (unsaved && !keys.privateFile) return
+  $('#keyprint').textContent = groups(keys.keyId)
+  for (const [id, text] of [
+    ['key', keys.privateFile],
+    ['pub', keys.publicFile]
+  ]) {
+    const link = $('#sign-' + id)
+    link.hidden = !text
+    link.download = 'ISMS-Unterschrift-' + keys.keyId.slice(0, 12) + '.isms-sign-' + id
+    if (text) link.href = URL.createObjectURL(new Blob([text]))
+    else link.removeAttribute('href')
+  }
+  $('#keys').hidden = false
+  $('#key-new').disabled = $('#key-check').disabled = unsaved = !!keys.privateFile
+}
 const help = {
   open: [
     'Zwischenstand öffnen',
@@ -133,36 +190,67 @@ const help = {
     'Unverschlüsselt laden'
   ]
 }
+if (SIGN) {
+  help.key = [
+    'Unterschriftspaar erstellen',
+    'Eine lange, einzigartige Passphrase für die private Datei wählen. Beides getrennt aufbewahren. Es gibt keinen Ersatzschlüssel.',
+    'Erstellen'
+  ]
+  help.check = [
+    'Unterschriftsdatei prüfen',
+    'Zeigt den Fingerabdruck und die öffentliche Datei zu einer vorhandenen privaten Datei.',
+    'Datei prüfen'
+  ]
+}
+function freeze(on) {
+  $('#entry').inert = $('#proceed').disabled = on
+  // In WebKit erreicht die Tabulatortaste „Abbrechen“ sonst nicht mehr.
+  if (on) $('#label').focus()
+}
 function ask(k) {
   op = k
   fields.reset()
-  $('#error').textContent = ''
+  $('#error').textContent = status.textContent = ''
   const [title, text, action] = help[k]
   $('#label').textContent = title
   $('#explain').textContent = text
   $('#proceed').textContent = action
   for (const [id, show] of [
     ['file', k === 'open'],
-    ['pass', k !== 'plain'],
-    ['repeat', k === 'draft' || k === 'answer']
+    ['pass', k !== 'plain' && k !== 'check'],
+    ['repeat', (SIGN && k === 'key') || k === 'draft' || k === 'answer']
   ]) {
     const input = $('#' + id)
     input.required = show
     input.disabled = !show
     $('#' + id + 'field').hidden = !show
   }
+  if (SIGN) {
+    const only = k === 'check'
+    $('#signfields').hidden = $('#signfields').disabled = !only && k !== 'answer' && k !== 'plain'
+    $('#signfile').required = only
+    $('#signfields legend').textContent = only ? 'Unterschriftsdatei' : 'Unterschreiben (freiwillig)'
+  }
   $('#pass').autocomplete = k === 'open' ? 'off' : 'new-password'
+  // Der zweite Tipp auf die öffnende Taste darf hier nichts bestätigen.
+  $('#proceed').disabled = true
+  clearTimeout(holding)
+  holding = setTimeout(() => ($('#proceed').disabled = false), 500)
   dialog.showModal()
-  $(k === 'open' ? '#file' : k === 'plain' ? '#cancel' : '#pass').focus()
+  // Die Warnung vor einer ungeschützten Antwort muss auch auf niedrigen Bildschirmen zuerst zu sehen sein.
+  const plain = dialog.scrollHeight > dialog.clientHeight ? '#label' : '#cancel'
+  $(k === 'open' ? '#file' : k === 'plain' ? plain : k === 'check' ? '#signfile' : '#pass').focus()
 }
 function cancel() {
   ++request
   fields.reset()
-  fields.inert = false
+  freeze(false)
   dialog.close()
 }
 $('#cancel').onclick = cancel
 dialog.oncancel = (ev) => {
+  // Auch eine abgebrochene Dateiauswahl meldet cancel, und das Ereignis steigt bis hierher auf.
+  if (ev.target !== dialog) return
   ev.preventDefault()
   cancel()
 }
@@ -172,7 +260,7 @@ fields.onsubmit = async (ev) => {
     type = op
   const pass = $('#pass').value
   const repeat = $('#repeat').value
-  fields.inert = true
+  freeze(true)
   let msg = ''
   try {
     if (type === 'open') {
@@ -192,9 +280,22 @@ fields.onsubmit = async (ev) => {
       if (request !== marker || !dialog.open) return
       restore(answer)
       msg = 'Zwischenstand übernommen. Du kannst jetzt weiterarbeiten.'
+    } else if (SIGN && type === 'key') {
+      const keys = await makeSigner(pass, repeat)
+      if (request !== marker || !dialog.open) return
+      offerKeys(keys)
+      msg =
+        'Unterschriftspaar erstellt. Beide Dateien jetzt herunterladen und die private sicher aufbewahren.'
+    } else if (SIGN && type === 'check') {
+      const signer = await takeSigner()
+      if (request !== marker || !dialog.open) return
+      offerKeys({ keyId: signer.keyId, publicFile: signer.publicFile })
+      msg = 'Unterschriftsdatei und Passphrase stimmen überein. Fingerabdruck ' + groups(signer.keyId) + '.'
     } else {
       const draft = type === 'draft'
-      const content = snapshot(draft)
+      const signer = SIGN && !draft ? await takeSigner() : null
+      if (request !== marker || !dialog.open) return
+      const content = SIGN && signer ? signed(signer, snapshot(draft)) : snapshot(draft)
       if (draft) check(content)
       const out =
         type === 'plain'
@@ -207,8 +308,12 @@ fields.onsubmit = async (ev) => {
         : 'Download der ' +
           (type === 'plain' ? 'unverschlüsselten' : 'geschützten') +
           ' Antwort angefordert. Bitte die JSON-Datei prüfen und über den vereinbarten Weg zurückgeben.'
+      if (SIGN && signer) {
+        offerKeys({ keyId: signer.keyId, publicFile: signer.publicFile })
+        msg += ' Die Antwort ist unterschrieben. Fingerabdruck ' + groups(signer.keyId) + '.'
+      } else if (SIGN && !draft) msg += ' Die Antwort ist nicht unterschrieben.'
     }
-    dirty = false
+    if (!SIGN || !['key', 'check'].includes(type)) dirty = false
     cancel()
     status.textContent = msg
     if (type === 'open') {
@@ -220,14 +325,22 @@ fields.onsubmit = async (ev) => {
     } else status.focus()
   } catch (err) {
     if (request !== marker || !dialog.open) return
-    fields.inert = false
+    freeze(false)
     $('#error').textContent = err.message
     $('#repeat').value = ''
     $('#pass').value = ''
-    $(type === 'plain' ? '#cancel' : '#pass').focus()
+    $(type === 'plain' ? '#cancel' : type === 'check' ? '#signpass' : '#pass').focus()
   }
 }
 $('#draft-open').onclick = () => ask('open')
+if (SIGN) {
+  $('#key-new').onclick = () => ask('key')
+  $('#key-check').onclick = () => ask('check')
+  $('#key-new').disabled = $('#key-check').disabled = !secure()
+  $('#sign-key').onclick = () => {
+    $('#key-new').disabled = $('#key-check').disabled = unsaved = false
+  }
+}
 $('#draft-save').onclick = $('#resume-later').onclick = () => ask('draft')
 for (const id of ['save', 'draft-open', 'draft-save', 'resume-later']) $('#' + id).disabled = !secure()
 $('#unavailable').hidden = secure()
@@ -252,7 +365,7 @@ f.onsubmit = (ev) => {
   ask(ev.submitter?.id === 'plain' || !secure() ? 'plain' : 'answer')
 }
 window.addEventListener('beforeunload', (event) => {
-  if (dirty) {
+  if (dirty || (SIGN && unsaved)) {
     event.preventDefault()
     event.returnValue = ''
   }

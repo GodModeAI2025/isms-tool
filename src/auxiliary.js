@@ -1,4 +1,4 @@
-import { pqEntry } from './protection.js'
+import { pqEntry, signEntry } from './protection.js'
 import { titles, symbols } from './schema.js'
 import { deTime, terms } from './rules.js'
 import { ensure } from './model.js'
@@ -25,6 +25,7 @@ import {
 } from './ui.js'
 import { fieldDetails, historyLines } from './records.js'
 import { titleBar, help } from './dashboard.js'
+import { signNote } from './signing.js'
 export const areaName = (m) => (m.demo ? 'Beispielbereich' : 'Bereich ' + m.id.slice(0, 6).toUpperCase())
 export function areaList(metas, active = '') {
   return `<div class="lines">${metas
@@ -40,7 +41,7 @@ export function areaList(metas, active = '') {
     )
     .join('')}</div>
  ${!metas.some((m) => m.demo) ? b('demo', 'Demo öffnen', 'circle-play', '', 'flat text') : ''}
- ${actionRow(b('create-area', 'Neuer Bereich', 'plus', '', 'primary'), b('import-area', 'Sicherung öffnen', 'folder-open'), pqEntry())}`
+ ${actionRow(b('create-area', 'Neuer Bereich', 'plus', '', 'primary'), b('import-area', 'Sicherung öffnen', 'folder-open'), pqEntry(), signEntry())}`
 }
 export function lockScreen(list, why = '') {
   return `<main class="locked"><div class="lock-card card">${brand()}<h1 tabindex="-1">Arbeitsbereiche</h1>
@@ -86,7 +87,7 @@ export function scopeView(ctx, db, m) {
       b('areas', 'Bereiche', 'layers') + b('edit', 'Bearbeiten', 'pencil', 'scope', 'primary')
     ) +
     `<section class="card panel">${hr('Rahmen', pill(areaName(m), 'info'), 'h2')}${fieldDetails(db.scope)}</section><section class="card panel"><h2>Lokale Daten</h2>${hint('Anhänge einschließlich alter Fassungen · ' + bytes(total(db)) + ' von 24 MB. Eine Sicherung enthält gespeicherte Einträge, Papierkorb und Verlauf. Offene Eingaben vorher speichern.')}
- ${actionRow(b('backup', 'Sicherung', 'file-lock'), b('import-area', 'Wiederherstellen', 'folder-open'), pqEntry(), b('browser', 'Browser testen', 'monitor-check'), b('drafts', 'Entwürfe', 'history'), b('help', 'Hilfe', 'circle-help'))}</section><details class="card panel"><summary>Änderungen des Geltungsbereichs</summary>${historyLines(db, 'scope')}</details>`
+ ${actionRow(b('backup', 'Sicherung', 'file-lock'), b('import-area', 'Wiederherstellen', 'folder-open'), pqEntry(), signEntry(), b('browser', 'Browser testen', 'monitor-check'), b('drafts', 'Entwürfe', 'history'), b('help', 'Hilfe', 'circle-help'))}</section><details class="card panel"><summary>Änderungen des Geltungsbereichs</summary>${historyLines(db, 'scope')}</details>`
   )
 }
 export function meaning() {
@@ -263,11 +264,14 @@ export function helpText() {
  <h3>Post-Quanten-Schutz</h3>
  <p>Unter „Arbeitsbereiche → Post-Quanten-Schutz“ ein Schlüsselpaar erstellen. Die private Datei (.isms-key) getrennt von ihrer Passphrase aufbewahren. Anschließend die Datei prüfen und einen neuen Bereich oder eine geschützte Kopie anlegen. Das Original behält seinen bisherigen Schutz.</p>
  <p>ML-KEM-768 und HKDF mit SHA-256 liefern den Schlüssel für diesen Bereich. Die Passphrase schützt die private Datei mit PBKDF2 und AES-GCM. Wer die Datei oder die Passphrase verliert, kann auch Sicherungen (.isms-pq) nicht mehr öffnen. Kennung und Fingerabdruck des öffentlichen Schlüssels bleiben sichtbar.</p>
- <p>Für die Weitergabe nur die öffentliche Datei (.isms-pub) austauschen und den ganzen Fingerabdruck über einen zweiten vertrauenswürdigen Weg vergleichen. Alle mit dieser Datei können Sicherungen adressieren. Die App bestätigt keine Absenderidentität. Berichte, CSV und ausgegebene Anhänge bleiben im Klartext.</p>
+ <p>Für die Weitergabe nur die öffentliche Datei (.isms-pub) austauschen und den ganzen Fingerabdruck über einen zweiten vertrauenswürdigen Weg vergleichen. Alle mit dieser Datei können Sicherungen adressieren. Die Sicherung selbst nennt keinen Absender. Berichte, CSV und ausgegebene Anhänge bleiben im Klartext.</p>
  <p>Browserdaten können gelöscht werden oder in einer anderen Dateikopie fehlen. Nach Änderungen eine Sicherung getrennt aufbewahren und die Wiederherstellung erproben. Entwürfe und noch nicht gespeicherte Anhänge fehlen in der Sicherung. Der Papierkorb und frühere Fassungen sind enthalten.</p>
  <p>Nur auf einem vertrauenswürdigen Gerät mit geschütztem Browserprofil öffnen. Ein entsperrter Bereich, lokale Downloads, Browsererweiterungen und der Druckdialog liegen außerhalb des Speicherschutzes. Die Sperre verhindert keine Zugriffe auf bereits exportierte Dateien.</p></details>
+ <details><summary>Unterschriften</summary><p>Unterschriften sind freiwillig. Unter „Arbeitsbereiche → Unterschriften“ ein Unterschriftspaar erstellen. Die private Datei (.isms-sign-key) und ihre Passphrase werden für jede Unterschrift gebraucht und nicht gespeichert. Die öffentliche Datei (.isms-sign-pub) im Bereich mit eigenem Namen und verglichenem Fingerabdruck hinterlegen. Danach lassen sich Prüfentscheidungen und Prüfpakete unterschreiben. Zu einer Sicherung entsteht eine eigene Datei (.isms-sig).</p>
+ <p>${signNote} Unterschrieben wird mit ML-DSA-65 und Ed25519, beide müssen stimmen. Nach einer Änderung am Eintrag oder an den geprüften Nachweisen einer Kontrolle steht dort, dass die Unterschrift den heutigen Stand nicht mehr abdeckt.</p>
+ <p>Namen, Dateinamen, Antworten und Begründungen stehen in einem gestrichelten Rahmen mit Beschriftung, in Berichten erst, wenn der Bereich Unterschriften verwendet. Das Prüfergebnis der App steht immer außerhalb.</p></details>
  <details><summary>Fragebögen sicher austauschen</summary><p>Die HTML-Datei für Dritte enthält die ausgewählten Fragen im Klartext. Vor der Weitergabe vertrauliche Inhalte entfernen. Sie lässt sich ohne Installation ausfüllen. Die antwortende Stelle kann Zwischenstände verschlüsselt sichern und später mit derselben HTML-Datei weiterarbeiten.</p><p>Die fertige Antwort geschützt als JSON herunterladen und ihre eigene Passphrase über einen anderen Weg vereinbaren. Nur der endgültige Rücklauf gehört in „Antwort einlesen“. Identität und Inhalt vor dem Bestätigen separat prüfen. Keine Passphrase des Arbeitsbereichs weitergeben.</p></details>
- <details><summary>Grenzen der Beurteilung</summary>${meaning()}<p>Freigaben dokumentieren Angaben ohne Identitätsprüfung. Die Anwendung versendet keine Nachrichten, Meldungen oder Einladungen und untersucht keine Infrastruktur. Der Prüfmonitor verwendet die Einträge und das lokale Gerätedatum.</p></details>
+ <details><summary>Grenzen der Beurteilung</summary>${meaning()}<p>Freigaben ohne Unterschrift dokumentieren Angaben ohne Identitätsprüfung. Die Anwendung versendet keine Nachrichten, Meldungen oder Einladungen und untersucht keine Infrastruktur. Der Prüfmonitor verwendet die Einträge und das lokale Gerätedatum.</p></details>
  <details><summary>Quellen und Lizenzen</summary>${NOTICES}</details>
  <p class="fine">ISMS Studio · ${APP_VERSION} · Deutsch</p>${actionRow(b('browser', 'Browser testen', 'monitor-check'), repo())}`
 }

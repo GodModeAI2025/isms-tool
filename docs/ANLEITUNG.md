@@ -53,7 +53,7 @@ Bewerte Eintritt und Schaden auf der Skala von 1 bis 5 jeweils vor der Behandlun
 | 10–14 | Hoch |
 | 15–25 | Kritisch |
 
-Die Farben bezeichnen feste Klassen. Die Schwelle für eine zusätzliche Entscheidung ist davon unabhängig. Ab dem gewählten Wert, anfangs 10, erfordert die Annahme des Restrisikos eine zweite Namensangabe und die dokumentierte Leitungsentscheidung. **Ein eingegebener Name ist kein Identitätsnachweis.** Bei Bedarf außerhalb der Anwendung authentisiert freigeben und einen Beleg hinterlegen.
+Die Farben bezeichnen feste Klassen. Die Schwelle für eine zusätzliche Entscheidung ist davon unabhängig. Ab dem gewählten Wert, anfangs 10, erfordert die Annahme des Restrisikos eine zweite Namensangabe und die dokumentierte Leitungsentscheidung. **Ein eingegebener Name ist kein Identitätsnachweis.** Bei Bedarf außerhalb der Anwendung authentisiert freigeben und einen Beleg hinterlegen. Eine freiwillige [Unterschrift](#8-optional-unterschriften-verwenden) belegt zusätzlich, mit welchem Schlüssel die Entscheidung bestätigt wurde.
 
 Wechsle in der Übersicht zwischen **Vorher** und **Restrisiko**. Eine belegte Zelle öffnet genau die passenden Szenarien. Eine offene Maßnahme allein senkt keinen eingetragenen Wert. Prüfe und begründe die Restbewertung bei Änderungen erneut.
 
@@ -98,7 +98,7 @@ Die Prüflisten ergeben jeweils einen zusammengefassten Nachweis mit Summen und 
 4. Lass dir die **fertige** geschützte JSON-Antwort zurückgeben. Vereinbare die Rückgabe-Passphrase über einen getrennten Kanal. Die Passphrase deines Arbeitsbereichs bleibt bei dir.
 5. Mit **Antwort einlesen** öffnest du den Rücklauf. Kontrolliere Absender, Inhalt und Zuordnung. Übernimm erst nach dem Vergleich. Neue Belege sind ungeprüft. Zwischenzeitlich geänderte Kontrollen erfordern Klärung. Ein bereits abgeschlossener oder zurückgezogener Bogen nimmt keine weitere Antwort an.
 
-Der Dateiaustausch bestätigt keine Identität. Eine ausdrücklich gewählte ungeschützte JSON-Datei legt sämtliche Antworten offen. Das Zurückziehen im Studio löscht keine schon weitergegebene Datei.
+Ohne Unterschrift bestätigt der Dateiaustausch keinen Absender. Mit dem Haken **Antwort kann unterschrieben werden** enthält der Bogen die Funktion zum Unterschreiben. Er wird dadurch etwa 70 KB größer. Eine ausdrücklich gewählte ungeschützte JSON-Datei legt sämtliche Antworten offen. Das Zurückziehen im Studio löscht keine schon weitergegebene Datei.
 
 ## 4. Prüfen und nachhalten
 
@@ -121,13 +121,14 @@ Eine Änderung am freigegebenen Inhalt verlangt eine neue Prüfung. Frühere Inh
 | **Post-Quanten-Sicherung** `.isms-pq` | Gespeicherter Arbeitsbereich, Verlauf, Papierkorb und Anhänge | Mit passender privater Datei und Passphrase wiederherstellbar |
 | **Sicherung** `.isms` | Gespeicherter Arbeitsbereich, Verlauf, Papierkorb und Anhänge | Mit Passphrase verschlüsselt, zur Wiederherstellung geeignet |
 | **Prüfpaket** `.zip` | HTML-Berichte, Register, Kalender und Prüfsummen. Anhänge aktiver Einträge nur auf ausdrückliche Auswahl. | Klartext, kann auch ohne Anhänge sensible Namen, Notizen und Dateiinformationen enthalten |
+| **Unterschriftsdatei** `.isms-sig` | Unterschrift, öffentlicher Schlüssel, angegebener Name, Zeitpunkt und Prüfsumme der Sicherung | Klartext, enthält keine Daten aus dem Bereich |
 | **HTML speichern** oder **Drucken / PDF** | Einzelner Bericht | Klartext, Umfang vor der Weitergabe kontrollieren |
 | **CSV** | Register, gefilterte Ansicht, SoA, Prüfergebnisse oder Ereignisse | Klartext, UTF-8 mit Semikolon. Bei möglichen Tabellenformeln wird ein Apostroph vorangestellt. |
 | **Prüfkalender** `.ics` | Offene Prüftermine | Klartext, einmalige Datei. Ein späterer Import in eine Kalender-App kann Termine synchronisieren. |
 
 Unter **Berichte** stehen Lagebericht, Anwendbarkeitserklärung, Risikobehandlungsplan, Auditbericht, Richtlinienmappe und Leitungsbewertungen bereit. Die Vorschau lässt sich mit der Tabulatortaste erreichen. Mit Bild auf und Bild ab kannst du darin blättern. Pos1 und Ende springen an den Rand. Escape führt zurück zur Auswahl. Wähle im Druckdialog ein PDF-Ziel. Wenn sich der Datenstand während der Vorschau geändert hat, prüfe die aktualisierte Version vor der Ausgabe.
 
-Für den Austausch eines vollständigen Arbeitsbereichs die passende `.isms`- oder `.isms-pq`-Datei verwenden. Das Prüfpaket dient der Einsicht. Die darin enthaltenen Prüfsummen helfen beim Dateivergleich. Sie sind keine Unterschrift und bestätigen keine Urheberschaft.
+Für den Austausch eines vollständigen Arbeitsbereichs die passende `.isms`- oder `.isms-pq`-Datei verwenden. Das Prüfpaket dient der Einsicht. Die darin enthaltenen Prüfsummen helfen beim Dateivergleich. Für sich allein sind sie keine Unterschrift und bestätigen keine Urheberschaft. Ist ein Schlüssel hinterlegt, lässt sich das Verzeichnis beim Erstellen [unterschreiben](#8-optional-unterschriften-verwenden).
 
 ## 6. Speichern, wechseln und wiederherstellen
 
@@ -174,3 +175,70 @@ Bei Anhängen sind TXT, MD, PDF, PNG, JPG, JPEG, CSV, JSON, WebP, DOCX, XLSX, OD
 3. Beende die Freigabe über **Browser testen → Freigabe beenden**. Sperren, Wechsel des Bereichs und Neuladen beenden sie ebenfalls.
 
 Ein Assistent kann diese Zahlen extern verarbeiten. Freigabe nur nach eigener Prüfung erteilen. Benötigt der Assistent darüber hinaus Zugriff auf Seiteninhalte, betrifft das eine eigene Berechtigung. Alle Kernfunktionen arbeiten auch ohne WebMCP.
+
+## 8. Optional Unterschriften verwenden
+
+Unterschriften sind freiwillig. Solange im Bereich kein Schlüssel hinterlegt, nichts unterschrieben und kein Fragebogen für eine unterschriebene Rückgabe ausgegeben ist, bleiben gespeicherte Angaben, Berichte und Prüfpakete wie bisher. Fragebögen ohne Unterschrift behalten Wortlaut und Aussehen. In den Ansichten der App stehen eingetragene Namen, Dateinamen, Antworten und Begründungen auch dann in einem [beschrifteten Rahmen](#unterschriebene-rückgabe-eines-fragebogens).
+
+**Was eine Unterschrift aussagt.** Sie belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur nach eIDAS. Wem ein Schlüssel gehört, regelt deine Organisation. Halte fest, wer welchen Fingerabdruck verwendet und was bei Verlust gilt.
+
+### Einrichten
+
+1. Öffne **Arbeitsbereiche → Unterschriften → Unterschriftspaar erstellen** und wähle eine lange, einzigartige Passphrase. Das geht auch auf dem Startbildschirm ohne offenen Bereich.
+2. Lade die **private Datei** (`.isms-sign-key`) und die **öffentliche Datei** (`.isms-sign-pub`) herunter. Der geheime Teil steckt nur in der privaten Datei. Bewahre sie getrennt von der Passphrase auf und lege eine Sicherheitskopie an. Sie öffnet keine Bereiche und ersetzt keine `.isms-key`-Datei.
+3. Wähle im Bereich **Öffentlichen Schlüssel hinterlegen**. Vergib selbst einen Namen und vergleiche alle acht Gruppen des Fingerabdrucks mit der anderen Person über einen zweiten vertrauten Weg. Das gilt für deinen eigenen Schlüssel ebenso wie für die von Prüfern oder antwortenden Stellen.
+
+Nach einer Wiederherstellung stehen übernommene Schlüssel auf **Nicht verglichen**, denn die Liste stammt aus der Datei. Bis zum erneuten Vergleich erscheinen ihre Unterschriften mit Fingerabdruck und dem Hinweis „nicht bestätigt“.
+
+### Freigaben unterschreiben
+
+Klappe im Dialog der Prüfentscheidung **Entscheidung unterschreiben** auf. Wähle die private Datei und gib ihre Passphrase ein. Beides wird für diese eine Unterschrift verwendet und danach verworfen. Unterschrieben werden die Kennungen von Bereich und Eintrag, die Prüfsumme des freigegebenen Inhalts samt Verknüpfungen und Anhang sowie die Entscheidung mit Begründung, Name und Zeitpunkt.
+
+Solange nichts geändert wurde, steht dort „Die Unterschrift deckt den heutigen Inhalt dieses Eintrags ab“. Wird der Eintrag später inhaltlich geändert, zeigt er „Die Unterschrift deckt den heutigen Stand nicht mehr ab“. Das gilt bei Kontrollen auch, wenn ein geprüfter Nachweis geändert oder neu bestätigt wurde. Ob die Entscheidung insgesamt noch trägt, etwa nach einer gesenkten Risikoschwelle, zeigt weiterhin der Status. Die unterschriebene Fassung bleibt im Verlauf, solange dort frühere Inhalte vorliegen. Eine Freigabe ohne Unterschrift bleibt eine Angabe ohne Identitätsprüfung und wird in einem Bereich mit hinterlegten Schlüsseln so bezeichnet.
+
+### Prüfpaket unterschreiben und prüfen
+
+Beim Erstellen des ZIP-Pakets **Prüfpaket unterschreiben** aufklappen. Im Paket liegt danach zusätzlich `SHA256SUMS.isms-sig`. Zum Prüfen **Unterschriften → Prüfpaket prüfen** wählen. Die App vergleicht jede Datei mit dem Verzeichnis und nennt fehlende, zusätzliche und geänderte Dateien. Prüfe die ZIP-Datei so, wie du sie erhalten hast. Ein auf dem Mac im Finder neu gepacktes Paket weist die App ab, ebenso jede ZIP-Datei, aus der andere Programme etwas anderes auspacken könnten. Fehlt die Unterschrift, belegt der Vergleich nur, dass Dateien und Verzeichnis zusammenpassen.
+
+### Sicherung unterschreiben und prüfen
+
+**Unterschriften → Sicherung unterschreiben** erzeugt zu einer heruntergeladenen `.isms`- oder `.isms-pq`-Datei eine eigene Datei mit der Endung `.isms-sig`. Die Sicherung selbst wird nicht verändert. Bewahre beide zusammen auf. Beim Wiederherstellen kannst du unter **Unterschrift der Sicherung prüfen** die Unterschriftsdatei auswählen. Ist die Unterschrift ungültig oder gehört sie zu einer anderen Datei, bricht der Vorgang ab, bevor etwas angelegt wird. Ist sie gültig, der Schlüssel aber nicht hinterlegt, zeigt die App den Fingerabdruck und fragt nach. Ohne Auswahl meldet sie „Unterschrift nicht geprüft“, sobald im offenen oder im wiederhergestellten Bereich Schlüssel hinterlegt sind.
+
+Die Prüfung verwendet die Schlüsselliste des gerade offenen Bereichs. Ist keiner offen, zeigt sie den Fingerabdruck zum Vergleich.
+
+### Unterschriebene Rückgabe eines Fragebogens
+
+Setze beim Erstellen des Bogens den Haken **Antwort kann unterschrieben werden**. Die antwortende Stelle kann im Bogen selbst ein Unterschriftspaar erstellen oder eine vorhandene private Datei verwenden. Die Unterschrift umfasst die Antworten und die Prüfsumme der gestellten Fragen. Erst danach wird die Rückgabe verschlüsselt. Nach dem Unterschreiben zeigt der Bogen den Fingerabdruck und bietet die öffentliche Datei an, die du zum Hinterlegen brauchst. **Unterschriftsdatei prüfen** zeigt im Bogen beides später erneut, auch nach dem Neuladen.
+
+Beim Einlesen steht über der Vorschau, was die Prüfung ergeben hat.
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| Unterschrift gültig. Schlüssel hinterlegt und verglichen. | Der Schlüssel wurde in diesem Bereich verglichen. Darunter steht unter **Name in der Schlüsselliste** der Name, den du vergeben hast. |
+| Unterschrift gültig, Schlüssel nicht bestätigt. | Unverändert seit der Unterschrift. Den Fingerabdruck vergleichen, bevor du dich darauf verlässt. |
+| Für einen bekannten Namen ist ein anderer Schlüssel hinterlegt. | Steht rot hinter einer gültigen Unterschrift. Der angegebene Name ist dir bekannt, der Schlüssel gehört aber nicht dazu. Vor der Übernahme über einen zweiten Weg nachfragen. |
+| Ohne Unterschrift. | Absender nicht geprüft. Die App weist darauf hin, wenn der Bogen für eine Unterschrift vorbereitet war oder zu dem angegebenen Namen ein Schlüssel hinterlegt ist. |
+| Fehlermeldung | Inhalt, Schlüssel oder Unterschrift passen nicht zusammen, oder die Antwort gehört zu anderen Fragen. Es wird nichts übernommen. |
+
+**Was der Rahmen bedeutet.** Namen, Dateinamen, Antworten und Begründungen stehen in einem gestrichelten Rahmen mit Beschriftung. Jemand hat sie eingetragen. Das Ergebnis der App steht immer außerhalb. Liest sich ein Text im Rahmen wie ein Prüfergebnis, stammt er nicht von der App. Unsichtbare Steuer- und Richtungszeichen erscheinen dort als Kennung, zum Beispiel `[U+202E]`. Weiche Trennzeichen aus kopierten Texten bleiben unsichtbar. Berichte zeigen den Rahmen erst, wenn der Bereich Unterschriften verwendet.
+
+Nach der Übernahme bleibt die Unterschrift am Fragebogen. Fragebogen und Nachweise zeigen das Ergebnis, das die App bei jeder Anzeige neu berechnet. Am Nachweis steht auch, ob er die unterschriebene Antwort noch unverändert wiedergibt. Unter **Quelle oder Ablage** und **Beobachtung oder Prüfergebnis** stehen Name und Antwort des Absenders im Rahmen. Verlass dich dort auf keine Aussage zur Unterschrift.
+
+### Rückfragen und Abbruch
+
+Rückfragen nehmen die Bestätigung erst eine halbe Sekunde nach dem Öffnen an. So bestätigt ein Doppeltipp keinen Fingerabdruck, den du noch nicht gelesen hast. **Abbrechen** und **Escape** wirken sofort.
+
+Schließt du einen Dialog, während die App die Schlüsseldatei öffnet, wird nichts unterschrieben und nichts gespeichert. Hat das Speichern schon begonnen, läuft es zu Ende, und die App meldet das Ergebnis.
+
+Ist die private Datei eines neuen Unterschriftspaars noch nicht geladen, fragt die App vor dem Schließen nach. Im Fragebogen lässt sich bis dahin kein zweites Paar erstellen.
+
+### Grenzen
+
+- Der Zeitpunkt stammt von der Geräteuhr der unterschreibenden Stelle. Es gibt keinen unabhängigen Zeitstempel und keine Sperrliste. Einen verlorenen oder kopierten Schlüssel im Bereich entfernen und die Betroffenen informieren.
+- Die Unterschrift unter Sicherungen und Prüfpaketen nennt keinen Empfänger. Wird die Datei weitergegeben, bleibt sie auch dort gültig.
+- Bekannte Namen erkennt die App auch mit anderer Schreibweise von Groß- und Kleinbuchstaben oder unsichtbaren Zeichen. Ähnlich aussehende Buchstaben anderer Schriften erkennt sie nicht. Maßgeblich bleibt der Fingerabdruck.
+- Titel, die übrigen Felder eines Eintrags und CSV-Register zeigen eingetragene Texte ohne Rahmen. Im Verlauf einer fremden Sicherung kann der Absender auch die Bezeichnung der Ereignisse selbst geschrieben haben.
+- CSV-Register enthalten keine Angabe zur Unterschrift. In den Berichten steht sie dort, wo der Prüfvermerk ausgegeben wird.
+- Bereiche mit hinterlegten Schlüsseln, unterschriebenen Freigaben, unterschriebenen Antworten oder einem Fragebogen für unterschriebene Rückgabe lassen sich in älteren Fassungen der App nicht öffnen. Bereiche ohne Unterschriften sind davon nicht betroffen.
+
+[Dateien und Verfahren](SCHLUESSEL.md#unterschriften)

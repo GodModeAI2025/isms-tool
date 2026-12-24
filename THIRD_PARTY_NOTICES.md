@@ -10,6 +10,9 @@ ISMS Studio ist eine eigenständige Anwendung. Symbol, Beispielszenario, Prüffr
 - [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey)
 - [FIPS 203 · ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
 - [NIST SP 800-227 · Schlüsselverkapselung](https://csrc.nist.gov/pubs/sp/800/227/final)
+- [FIPS 204 · ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [RFC 8032 · Ed25519](https://www.rfc-editor.org/rfc/rfc8032)
+- [eIDAS · Verordnung (EU) Nr. 910/2014](https://eur-lex.europa.eu/eli/reg/2014/910/oj/deu)
 - [HKDF](https://www.rfc-editor.org/rfc/rfc5869)
 - [AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams)
 - [OWASP · Passwortspeicherung](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
@@ -119,7 +122,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~
 
-## [@noble/post-quantum · ML-KEM-768 0.8.0 · MIT](https://github.com/paulmillr/noble-post-quantum)
+## [@noble/post-quantum · ML-KEM-768 und ML-DSA-65 0.8.0 · MIT](https://github.com/paulmillr/noble-post-quantum)
 
 ~~~text
 The MIT License (MIT)
@@ -171,7 +174,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~
 
-## [@noble/curves · Paketabhängigkeit 2.5.0 · MIT](https://github.com/paulmillr/noble-curves)
+## [@noble/curves · Ed25519 2.5.0 · MIT](https://github.com/paulmillr/noble-curves)
 
 ~~~text
 The MIT License (MIT)

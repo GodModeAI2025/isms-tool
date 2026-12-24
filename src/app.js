@@ -55,6 +55,7 @@ import {
   addFile,
   bytes,
   backupLimit,
+  readBackup,
   sha,
   textBytes
 } from './vault.js'
@@ -67,6 +68,7 @@ import {
   proofFromCsv,
   issue,
   checkReturn,
+  returnNote,
   takeReturn
 } from './exchange.js'
 import {
@@ -76,7 +78,9 @@ import {
   b,
   ib,
   hr,
-  pre,
+  headRow,
+  bdi,
+  foreign,
   aria,
   notice,
   empty,
@@ -100,7 +104,36 @@ import {
   passFields
 } from './ui.js'
 import { makeKeys, publicFromPrivate, readPublic, keyLimit } from './pq.js'
-import { fingerprint, privateFields, protectionMenu, readyKeys } from './protection.js'
+import {
+  fingerprint,
+  privateFields,
+  protectionMenu,
+  readyKeys,
+  readySigner,
+  signDetails,
+  signFields,
+  signMenu,
+  signName,
+  signPrint,
+  signResult,
+  signerName
+} from './protection.js'
+import { keyPrint, makeSigner, openSigner, readSigner, signNote, signedType } from './signing.js'
+import {
+  addSigner,
+  answerNote,
+  checkBackup,
+  checkBundle,
+  nameFromBackup,
+  openAnswer,
+  removeSigner,
+  sigEnding,
+  signBackup,
+  signDecision,
+  signatureMark,
+  signatureNote,
+  signerClash
+} from './signed.js'
 import { demoData } from './demo.js'
 import { fileSize, draftType, answerType, openReturn } from './returns.js'
 import { frame, home, navMobile } from './dashboard.js'
@@ -130,7 +163,16 @@ import {
   pickLinks,
   workspaceForm
 } from './records.js'
-import { reports, sections, dataFile, reportBody, reportPage, makeBundle, bundleZip } from './report.js'
+import {
+  reports,
+  sections,
+  dataFile,
+  reportBody,
+  reportPage,
+  makeBundle,
+  bundleZip,
+  openZip
+} from './report.js'
 import { formFile } from './handout.js'
 
 const $ = (s, el = document) => el.querySelector(s)
@@ -155,7 +197,7 @@ let state = init(),
   known = [],
   epoch = 0,
   lastAction = Date.now(),
-  busy = false,
+  busy = null,
   tasking = false,
   signalled = false
 let view = null,
@@ -212,19 +254,45 @@ function handleError(err) {
   }
   out.scrollIntoView({ block: 'nearest' })
 }
-async function run(work) {
+async function run(work, stoppable = false) {
   if (busy) return
-  const marker = epoch
-  busy = true
+  const marker = epoch,
+    own = (busy = { stoppable })
   document.body.setAttribute('aria-busy', 'true')
   try {
     await work()
   } catch (e) {
     if (epoch === marker && !e?.silent) handleError(e)
   } finally {
-    document.body.removeAttribute('aria-busy')
-    busy = false
+    if (busy === own) idle()
   }
+}
+function idle() {
+  document.body.removeAttribute('aria-busy')
+  busy = null
+}
+// Während der Berechnung bleiben nur „Schließen“ und „Abbrechen“ frei.
+function freeze(form, on) {
+  $('.scroll', form).inert = on
+  $('[type=submit]', form).disabled = on
+  // In WebKit erreicht die Tabulatortaste „Schließen“ sonst nicht mehr.
+  if (on) $('#sheet-title').focus({ preventScroll: true })
+}
+// Schließen beendet auch eine laufende Berechnung, sie endet dann an ihrer nächsten Prüfung mit alive.
+function dismiss() {
+  if (busy) {
+    if (!busy.stoppable) return
+    ++epoch
+    idle()
+    freeze($('#fields'), false)
+  }
+  run(cancelSheet)
+}
+// Unmittelbar vor dem Schreiben. Ab hier lässt sich ein Vorgang nicht mehr abbrechen.
+function writable(marker) {
+  if (marker !== epoch) return false
+  if (busy) busy.stoppable = false
+  return true
 }
 function keyFor(el, where = root) {
   if (!el || !where.contains(el)) return null
@@ -369,23 +437,35 @@ function popup(title, body, config = {}) {
       scroll.scrollTo({ top: stops[ev.key], behavior: 'instant' })
     })
   }
+  if (config.hold) hold($$('[type=submit]', sheet))
   if (!sheet.open) sheet.showModal()
   scroll.scrollTop = 0
   const target = $(config.focus || '#sheet-title', sheet)
   target?.focus({ preventScroll: true })
 }
+// Ein Doppeltipp auf die öffnende Taste bestätigt sonst, was noch niemand lesen konnte.
+function hold(buttons) {
+  for (const el of buttons) el.disabled = true
+  setTimeout(() => {
+    for (const el of buttons) el.disabled = false
+  }, 500)
+}
 function confirmBox(title, body, accept = 'Bestätigen', danger = false, additional = null) {
   return new Promise((resolve) => {
     ensure(!choice, 'Eine Rückfrage ist noch offen.')
-    ask.innerHTML = `<div class="ask-content"><h2 id="confirm-title">${e(title)}</h2>${body}<div class="actions">${b('deny', 'Abbrechen', '', '', 'soft')}${additional ? b('extra', additional) : ''}${b('accept', accept, '', '', danger ? 'destructive' : 'primary')}</div></div>`
+    ask.innerHTML = `<div class="ask-content"><h2 tabindex="-1" id="confirm-title">${e(title)}</h2>${body}<div class="actions">${b('deny', 'Abbrechen', '', '', 'soft')}${additional ? b('extra', additional) : ''}${b('accept', accept, '', '', danger ? 'destructive' : 'primary')}</div></div>`
     choice = (result) => {
       choice = null
       ask.close()
       ask.replaceChildren()
       resolve(result)
     }
+    hold($$('.actions button:not([data-act=deny])', ask))
     ask.showModal()
-    $('button', ask).focus()
+    // „Abbrechen“ steht am Ende. Passt der Inhalt nicht ins Bild, zöge der Fokus dort die Warnung hinaus,
+    // in WebKit auch mit preventScroll.
+    const tall = ask.scrollHeight > ask.clientHeight
+    $(tall ? '#confirm-title' : 'button', ask).focus()
   })
 }
 ask.addEventListener('cancel', (e) => {
@@ -393,12 +473,14 @@ ask.addEventListener('cancel', (e) => {
   choice?.(false)
 })
 ask.addEventListener('click', (event) => {
-  const act = event.target.closest('button')?.dataset.act
+  const act = event.target.closest('button:enabled')?.dataset.act
   if (act) choice?.(act === 'extra' ? 'extra' : act === 'accept')
 })
 sheet.addEventListener('cancel', (ev) => {
+  // Auch eine abgebrochene Dateiauswahl meldet cancel, und das Ereignis steigt bis hierher auf.
+  if (ev.target !== sheet) return
   ev.preventDefault()
-  run(cancelSheet)
+  dismiss()
 })
 function download(name, data, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([data], { type }))
@@ -517,7 +599,7 @@ async function sync() {
 async function update(edit, draft = null) {
   const previous = session,
     marker = epoch
-  const { next, value } = await commit(previous, edit, draft, () => marker === epoch)
+  const { next, value } = await commit(previous, edit, draft, () => writable(marker))
   alive(marker)
   reset(next)
   known = known.map((x) => (x.id === next.meta.id ? next.meta : x))
@@ -536,6 +618,7 @@ async function writeNew(db, passphrase, publicFile = null) {
     )
   const n = await seal(db, passphrase, publicFile)
   alive(marker)
+  writable(marker)
   await writeSlot(n)
   alive(marker)
   await activate(n)
@@ -609,17 +692,19 @@ function snapshot(s) {
   db.demo = false
   return db
 }
+function withoutCrypto(title) {
+  if (secure()) return false
+  popup(
+    title,
+    notice(
+      'Für Schlüsseldateien und verschlüsselte Bereiche ist Web Crypto erforderlich. Öffne die lokale HTML-Datei in einem aktuellen Browser.',
+      'amber'
+    ) + b('browser', 'Browser testen', 'monitor-check')
+  )
+  return true
+}
 function protect(act, id) {
-  if (!secure()) {
-    popup(
-      'Post-Quanten-Schutz',
-      notice(
-        'Für Schlüsseldateien und verschlüsselte Bereiche ist Web Crypto erforderlich. Öffne die lokale HTML-Datei in einem aktuellen Browser.',
-        'amber'
-      ) + b('browser', 'Browser testen', 'monitor-check')
-    )
-    return
-  }
+  if (withoutCrypto('Post-Quanten-Schutz')) return
   const kind = 'protection'
   if (act === 'pq') {
     popup('Post-Quanten-Schutz', protectionMenu(session?.meta), { kind })
@@ -734,6 +819,238 @@ function protect(act, id) {
     )
   }
 }
+// Datei und Passphrase gelten für genau eine Unterschrift. Ohne Datei bleibt alles ohne Unterschrift.
+async function takeSigner(data) {
+  if (!data.signFile?.size) {
+    ensure(
+      !data.signPass && !data.signName?.trim(),
+      'Zum Unterschreiben die private Unterschriftsdatei auswählen.',
+      'signFile'
+    )
+    return null
+  }
+  return openSigner(await keyText(data.signFile, 'signFile'), data.signPass)
+}
+async function confirmSigner(label, name, key) {
+  const marker = epoch
+  const clash = signerClash(session.db.signers, name, keyPrint(key))
+  const confirmed = await confirmBox(
+    'Fingerabdruck abgleichen',
+    signResult(clash, 'triangle-alert') +
+      foreign(label, name) +
+      hint(
+        'Vergleiche alle Gruppen mit der Person oder Stelle dieses Namens über einen zweiten, vertrauten Weg. Bestätige nur bei vollständiger Übereinstimmung. Unterschriften mit diesem Schlüssel erscheinen danach unter diesem Namen.'
+      ) +
+      signPrint(keyPrint(key)),
+    'Schlüssel hinterlegen'
+  )
+  if (!confirmed) return
+  alive(marker)
+  await update((db) => {
+    addSigner(db, name, key)
+    event(db, db.scope, 'Unterschriftsschlüssel hinterlegt · ' + name)
+  })
+  await signatures('sign')
+  announce('Unterschriftsschlüssel hinterlegt.')
+}
+const fileList = (title, names) =>
+  names.length
+    ? '<h3>' +
+      title +
+      ' · ' +
+      names.length +
+      '</h3><ul class="foreign">' +
+      names.map((name) => '<li>' + bdi(name) + '</li>').join('') +
+      '</ul>'
+    : ''
+async function signatures(act, id) {
+  if (withoutCrypto('Unterschriften')) return
+  const kind = 'protection'
+  if (act === 'sign') {
+    if (!(await expendable())) return
+    popup('Unterschriften', signMenu(session?.db), { kind })
+  } else if (act === 'sign-keys') {
+    popup(
+      'Unterschriftspaar erstellen',
+      notice(
+        'Wähle eine lange, einzigartige Passphrase für die private Datei. Bewahre beides getrennt auf. Die App hat keinen Ersatzschlüssel.'
+      ) +
+        hint(signNote) +
+        passFields(),
+      {
+        kind,
+        submitText: 'Unterschriftspaar erstellen',
+        submitIcon: 'key-round',
+        guard: true,
+        focus: '#input-pass',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const keys = await makeSigner(data.pass, data.repeat)
+          alive(marker)
+          popup('Unterschriftspaar sichern', readySigner(keys), { kind, keys, guard: true, dirty: true })
+        }
+      }
+    )
+  } else if (act === 'sign-check') {
+    popup(
+      'Unterschriftsdatei prüfen',
+      hint('Private Datei auswählen und mit ihrer Passphrase öffnen. Die App speichert die Datei nicht.') +
+        signFields(true),
+      {
+        kind,
+        submitText: 'Datei prüfen',
+        submitIcon: 'file-check',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const { keyId, publicFile } = await takeSigner(data)
+          alive(marker)
+          popup('Unterschriftsdatei geprüft', readySigner({ keyId, publicFile }), {
+            kind,
+            keys: { keyId, publicFile }
+          })
+        }
+      }
+    )
+  } else if (act === 'sign-download') {
+    const keys = view?.keys
+    const secret = id === 'private'
+    const text = secret ? keys?.privateFile : keys?.publicFile
+    ensure(view?.kind === kind && text && (secret || id === 'public'), 'Bitte den Schlüssel erneut öffnen.')
+    download(
+      'ISMS-Unterschrift-' + keys.keyId.slice(0, 12) + (secret ? '.isms-sign-key' : '.isms-sign-pub'),
+      text
+    )
+    if (secret) view.dirty = false
+    announce(
+      secret
+        ? 'Download der privaten Unterschriftsdatei angefordert. Sicherungskopie getrennt ablegen.'
+        : 'Download der öffentlichen Unterschriftsdatei angefordert.'
+    )
+  } else if (act === 'sign-add' && session) {
+    popup(
+      'Öffentlichen Schlüssel hinterlegen',
+      hint('Der Name gilt nur in diesem Bereich. Namen aus fremden Dateien werden nicht übernommen.') +
+        ftext('name', 'Name für diesen Schlüssel') +
+        fileInput('Öffentlicher Unterschriftsschlüssel', '.isms-sign-pub', 'publicFile'),
+      {
+        kind,
+        submitText: 'Fingerabdruck prüfen',
+        submitIcon: 'fingerprint',
+        onSubmit: async (data) => {
+          const marker = epoch
+          const { key } = await readSigner(await keyText(data.publicFile, 'publicFile'))
+          alive(marker)
+          await confirmSigner('Name für diesen Schlüssel', data.name.trim(), key)
+        }
+      }
+    )
+  } else if (act === 'sign-confirm' && session) {
+    const signer = session.db.signers?.find((s) => s.id === id)
+    ensure(signer, 'Dieser Schlüssel ist nicht mehr hinterlegt.')
+    await confirmSigner(nameFromBackup, signer.name, signer.key)
+  } else if (act === 'sign-remove' && session) {
+    const signer = session.db.signers?.find((s) => s.id === id)
+    ensure(signer, 'Dieser Schlüssel ist nicht mehr hinterlegt.')
+    const marker = epoch
+    if (
+      !(await confirmBox(
+        'Schlüssel entfernen?',
+        signerName(signer) +
+          hint(
+            'Vorhandene Unterschriften mit diesem Schlüssel bleiben erhalten und erscheinen danach mit nicht bestätigtem Schlüssel.'
+          ),
+        'Entfernen',
+        true
+      ))
+    )
+      return
+    alive(marker)
+    await update((db) => {
+      ensure(
+        db.signers?.some((s) => s.id === id),
+        'Dieser Schlüssel ist nicht mehr hinterlegt.'
+      )
+      removeSigner(db, id)
+      event(db, db.scope, 'Unterschriftsschlüssel entfernt · ' + signer.name)
+    })
+    await signatures('sign')
+  } else if (act === 'sign-backup') {
+    popup(
+      'Sicherung unterschreiben',
+      hint(
+        'Die Sicherung bleibt unverändert. Es entsteht eine zusätzliche Datei mit der Endung .isms-sig. Beide Dateien zusammen aufbewahren oder weitergeben.'
+      ) +
+        fileInput('ISMS-Sicherung', '.isms,.isms-pq') +
+        signName(true) +
+        signFields(true) +
+        hint(signNote),
+      {
+        kind,
+        submitText: 'Unterschrift erstellen',
+        submitIcon: 'stamp',
+        onSubmit: async (data) => {
+          ensure(data.file.size <= backupLimit, 'Sicherung ist zu groß.')
+          const marker = epoch
+          const raw = new Uint8Array(await data.file.arrayBuffer())
+          const env = readBackup(new TextDecoder().decode(raw))
+          const signer = await takeSigner(data)
+          const text = await signBackup(env, raw, signer, data.signName)
+          alive(marker)
+          download(data.file.name + sigEnding, text)
+          closeSheet()
+          announce('Download der Unterschriftsdatei angefordert.')
+        }
+      }
+    )
+  } else if (act === 'sign-bundle') {
+    popup(
+      'Prüfpaket prüfen',
+      hint(
+        'Verglichen werden alle Dateien der ZIP-Datei mit ihrem Verzeichnis SHA256SUMS. Der Inhalt wird nicht übernommen.'
+      ) + fileInput('Prüfpaket', '.zip'),
+      {
+        kind,
+        submitText: 'Paket prüfen',
+        submitIcon: 'file-check',
+        onSubmit: async (data) => {
+          ensure(data.file.size <= backupLimit, 'Das Prüfpaket ist zu groß.')
+          const marker = epoch
+          const list = await openZip(new Uint8Array(await data.file.arrayBuffer()), sessionStop.signal)
+          alive(marker)
+          const result = await checkBundle(list, session?.db.signers)
+          alive(marker)
+          const { found, missing, extra, changed, count } = result
+          const same = !missing.length && !extra.length && !changed.length
+          popup(
+            'Ergebnis der Prüfung',
+            signResult(signatureNote(session?.db.signers, found, found.value?.name)) +
+              (found.value
+                ? pairs([
+                    ['Unterschrieben am', deTime(found.value.zeitpunkt)],
+                    ['Bereich', bdi(String(found.value.bereich).slice(0, 8))]
+                  ])
+                : hint(
+                    'Ohne gültige Unterschrift kann auch das Verzeichnis ausgetauscht sein. Der Vergleich belegt dann nur, dass Dateien und Verzeichnis zusammenpassen.'
+                  )) +
+              notice(
+                same
+                  ? 'Alle ' + count + ' Dateien stimmen mit dem Verzeichnis überein.'
+                  : 'Das Paket weicht vom Verzeichnis ab.',
+                same ? 'green' : 'danger',
+                same ? 'circle-check' : 'triangle-alert'
+              ) +
+              fileList('Fehlende Dateien', missing) +
+              fileList('Zusätzliche Dateien', extra) +
+              fileList('Geänderte Dateien', changed) +
+              hint(signNote) +
+              actionRow(b('sign', 'Zurück zur Übersicht', 'arrow-left', '', 'flat text')),
+            { kind }
+          )
+        }
+      }
+    )
+  }
+}
 function newWorkspace(pq = false) {
   if (!persistent() || !secure()) {
     popup(
@@ -783,7 +1100,8 @@ function importWorkspace(pq = false) {
     ) +
       (pq ? '' : actionRow(b('pq-open', 'Post-Quanten-Sicherung öffnen', 'key-round'))) +
       fileInput('ISMS-Sicherung', pq ? '.isms-pq' : '.isms') +
-      (pq ? privateFields() : passFields(false)),
+      (pq ? privateFields() : passFields(false)) +
+      `<details><summary>Unterschrift der Sicherung prüfen</summary>${hint('Freiwillig. Ohne Unterschriftsdatei bleibt offen, von wem die Sicherung stammt.')}${fileInput('Unterschriftsdatei', sigEnding, 'signatureFile', false)}${hint(signNote)}</details>`,
     {
       kind: 'protection',
       submitText: 'Kopie wiederherstellen',
@@ -791,14 +1109,44 @@ function importWorkspace(pq = false) {
       onSubmit: async (data) => {
         ensure(data.file.size <= backupLimit, 'Sicherung ist zu groß.')
         const marker = epoch
-        const raw = await data.file.text()
+        const file = new Uint8Array(await data.file.arrayBuffer())
+        let origin = ''
+        if (data.signatureFile?.size) {
+          const found = await checkBackup(
+            await keyText(data.signatureFile, 'signatureFile'),
+            file,
+            session?.db.signers
+          )
+          alive(marker)
+          const confirmed = await confirmBox(
+            'Unterschrift der Sicherung',
+            signResult(signatureNote(session?.db.signers, found, found.value.name)) +
+              pairs([['Unterschrieben am', deTime(found.value.zeitpunkt)]]) +
+              (found.state === 'known'
+                ? ''
+                : hint(
+                    'Vergleiche den Fingerabdruck über einen zweiten, vertrauten Weg. Bestätige nur bei vollständiger Übereinstimmung.'
+                  ) + signPrint(found.keyId)),
+            'Kopie wiederherstellen'
+          )
+          if (!confirmed) return
+          alive(marker)
+          origin = signatureMark(found)
+        }
+        const raw = new TextDecoder().decode(file)
         const { db, publicFile } = pq
           ? await openPostQuantum(raw, data.pass, await keyText(data.privateFile))
           : { db: await openBackup(raw, data.pass), publicFile: null }
         alive(marker)
-        event(db, db.scope, 'Sicherung wiederhergestellt')
+        event(db, db.scope, 'Sicherung wiederhergestellt' + origin)
+        // Die Liste stammt aus der Datei. Jeder Schlüssel wird in dieser Kopie neu verglichen.
+        for (const s of db.signers || []) delete s.at
+        const signing = origin || db.signers || session?.db.signers
         await writeNew(db, pq ? null : data.pass, publicFile)
-        announce('Sicherung als neue Kopie geöffnet.')
+        announce(
+          'Sicherung als neue Kopie geöffnet.' +
+            (origin ? ' Unterschrift geprüft.' : signing ? ' Unterschrift nicht geprüft.' : '')
+        )
       }
     }
   )
@@ -816,10 +1164,10 @@ async function cloneArea(onlyExport) {
       submitText: onlyExport ? 'Sicherung erstellen' : 'Kopie erstellen',
       submitIcon: 'file-lock',
       onSubmit: async (data) => {
+        const marker = epoch
         checkPassword(data.pass, data.repeat)
         await refresh()
-        if (!session) return
-        const marker = epoch
+        alive(marker)
         const db = snapshot(session)
         event(db, db.scope, 'Geschützte Kopie erstellt')
         if (onlyExport) {
@@ -891,6 +1239,7 @@ async function removeCurrent() {
         ensure(data.name === name, 'Kennung stimmt nicht.', 'name')
         await decryptSlot(s, data.pass, s.meta.pq ? await keyText(data.privateFile) : null)
         alive(marker)
+        writable(marker)
         await removeArea(s.meta)
         known = await metas()
         alive(marker)
@@ -968,6 +1317,20 @@ function touchDraft() {
   clearTimeout(draftTimer)
   draftTimer = setTimeout(queueDraft, 180)
 }
+// Auch ein neues Unterschriftspaar ist erst nach dem Laden der privaten Datei gesichert.
+async function expendable() {
+  if (!view?.guard || !view.dirty) return true
+  return confirmBox(
+    view.keys ? 'Unterschriftspaar verwerfen?' : 'Eingaben verwerfen?',
+    hint(
+      view.keys
+        ? 'Die private Datei wurde noch nicht geladen. Danach lässt sie sich nicht wiederherstellen.'
+        : 'Diese Eingaben sind noch nicht gespeichert.'
+    ),
+    'Verwerfen',
+    true
+  )
+}
 async function cancelSheet() {
   if (!sheet.open) return
   const marker = epoch,
@@ -1010,17 +1373,7 @@ async function cancelSheet() {
     }
     await getDraftCount()
     alive(marker)
-  } else if (view?.guard && view.dirty) {
-    if (
-      !(await confirmBox(
-        'Eingaben verwerfen?',
-        hint('Diese Eingaben sind noch nicht gespeichert.'),
-        'Verwerfen',
-        true
-      ))
-    )
-      return
-  }
+  } else if (!(await expendable())) return
   const back = view?.back
   closeSheet()
   render()
@@ -1239,24 +1592,25 @@ async function saveEditor(form) {
       .filter((f) => raw[f.id] !== source[f.id])
       .map((f) => [
         f.label,
-        pre('Gespeichert\n' + describe(source, f) + '\n\nDein Entwurf\n' + describe(raw, f)),
+        foreign('Gespeichert', describe(source, f), true) + foreign('Dein Entwurf', describe(raw, f), true),
         true
       ])
     if (!equal(raw.links, source.links || []))
       diffs.push([
         'Verknüpfungen',
-        pre(
-          'Gespeichert\n' +
-            source.links.map((i) => showName(ctx.by.get(i))).join('\n') +
-            '\n\nDein Entwurf\n' +
-            raw.links.map((i) => showName(ctx.by.get(i))).join('\n')
-        ),
+        foreign('Gespeichert', source.links.map((i) => showName(ctx.by.get(i))).join('\n'), true) +
+          foreign('Dein Entwurf', raw.links.map((i) => showName(ctx.by.get(i))).join('\n'), true),
         true
       ])
     if (source.decision)
-      diffs.push(['Prüfvermerk', pre(source.decision.actor + ' · ' + source.decision.text), true])
+      diffs.push([
+        'Prüfvermerk',
+        foreign('Prüfende Person', source.decision.actor) +
+          foreign('Begründung', source.decision.text, true),
+        true
+      ])
     if (source.attachment)
-      diffs.push(['Aktueller Anhang', e(session.db.files[source.attachment].name), true])
+      diffs.push(['Aktueller Anhang', foreign('Dateiname', session.db.files[source.attachment].name), true])
     const result = await confirmBox(
       'Abweichender Stand',
       notice(
@@ -1295,12 +1649,15 @@ async function saveEditor(form) {
 }
 function decisionForm(id) {
   const r = ctx.by.get(id)
-  popup(signLabels[r.type], signForm(r, ctx), {
+  popup(signLabels[r.type], signForm(r, ctx, !!session.db.signers), {
     back: id,
     guard: true,
     submitText: 'Entscheidung speichern',
     submitIcon: 'stamp',
     onSubmit: async (data) => {
+      const marker = epoch
+      const signer = await takeSigner(data)
+      alive(marker)
       const updated = await update((db) => {
         requireCurrent(db, id, r.v)
         if (r.type === 'control')
@@ -1313,10 +1670,12 @@ function decisionForm(id) {
             ),
             'Belege wurden geändert. Bitte die Prüfung neu öffnen.'
           )
-        return decide(db, id, data.answer === 'yes', data.actor, data.text, data.escalation)
+        const next = decide(db, id, data.answer === 'yes', data.actor, data.text, data.escalation)
+        if (signer) signDecision(db, next, signer)
+        return next
       })
       openDetail(updated.id)
-      announce('Entscheidung dokumentiert.')
+      announce(signer ? 'Entscheidung unterschrieben.' : 'Entscheidung dokumentiert.')
     }
   })
   const ctxAtOpen = ctx.proofs(r).map((e) => e.v)
@@ -1461,7 +1820,8 @@ async function getAttachment(id, old = false) {
   if (
     !(await confirmBox(
       'Anhang herunterladen?',
-      hint(f.name + ' · ' + bytes(f.size)) +
+      foreign('Dateiname', f.name) +
+        hint(bytes(f.size)) +
         hint(
           'Die Datei wird unverschlüsselt heruntergeladen. Die Prüfsumme bestätigt die Übereinstimmung mit dem gespeicherten Stand. Vor dem Öffnen die Herkunft prüfen.'
         ),
@@ -1572,6 +1932,7 @@ function importCsv(k) {
               '</div>',
             {
               submitText: 'Einträge übernehmen',
+              hold: true,
               onSubmit: async () => {
                 const ids = await update((db) => applyCsv(db, k, text))
                 go(k, k === 'control' ? 'src:own' : '')
@@ -1609,6 +1970,7 @@ function askQuestions() {
       ftext('to', 'Empfangende Stelle') +
       fdate('due', 'Rückgabe bis', days(14)) +
       hint(message) +
+      checkBox('sign', 'Antwort kann unterschrieben werden · HTML-Datei etwa 70 KB größer') +
       pickLinks(ctx, '', chosen, '', '', '', 'issue'),
     {
       submitText: 'Datei erstellen',
@@ -1620,7 +1982,7 @@ function askQuestions() {
         const ids = view.links
         const q = await update((db) => {
           for (const id of ids) requireCurrent(db, id, scopeAtOpen.by.get(id)?.v || ctx.by.get(id).v)
-          return issue(db, ids, data.to, data.due)
+          return issue(db, ids, data.to, data.due, !!data.sign)
         })
         deliverQuestion(q)
         go('requests')
@@ -1638,8 +2000,11 @@ function detailsQuestion(id) {
   const open = q.state === 'Offen'
   popup(
     'Fragebogen · ' + q.id.slice(0, 8),
-    hr(q.to, pill(q.state)) +
-      hint('Rückgabe bis ' + deDate(q.due)) +
+    headRow(foreign('Gesendet an', q.to), pill(q.state)) +
+      hint(
+        'Rückgabe bis ' + deDate(q.due) + (q.sign ? ' · Für eine unterschriebene Rückgabe vorbereitet' : '')
+      ) +
+      signResult(returnNote(session.db, q)) +
       (open
         ? notice(
             'Die HTML-Datei enthält Kennungen, Titel, Fragen und Termin im Klartext. Um eine geschützte JSON-Antwort bitten. Die Passphrase für die Rückgabe getrennt austauschen.'
@@ -1684,10 +2049,14 @@ async function withdraw(id) {
   closeSheet()
 }
 function answerImport(target) {
+  const signing = session.db.signers || session.db.requests.some((q) => q.sign)
   popup(
     'Antwort einlesen',
     hint(
-      'Bitte nur die Antwortdatei aus einem bekannten Rückkanal auswählen. Absender und Inhalte werden nicht authentifiziert.'
+      'Bitte nur die Antwortdatei aus einem bekannten Rückkanal auswählen. ' +
+        (signing
+          ? 'Ohne Unterschrift werden Absender und Inhalte nicht authentifiziert.'
+          : 'Absender und Inhalte werden nicht authentifiziert.')
     ) +
       fileInput('Antwortdatei', '.json') +
       fieldView({ id: 'transport', label: 'Passphrase der Rückgabe', type: 'password', max: 256 }, '', {
@@ -1719,10 +2088,12 @@ function answerImport(target) {
           alive(marker)
         } else
           ensure(
-            !data.transport || p?.format !== 'isms-antwort-1',
+            !data.transport || !['isms-antwort-1', signedType].includes(p?.format),
             'Diese Antwort liegt unverschlüsselt vor. Die Passphrase entfernen und erneut vergleichen.',
             'transport'
           )
+        const signed = openAnswer(session.db, p)
+        p = signed.p
         const rows = checkReturn(session.db, p)
         if (target) ensure(target === p.id, 'Diese Datei gehört zu einem anderen Fragebogen.')
         const q = session.db.requests.find((x) => x.id === p.id)
@@ -1732,26 +2103,28 @@ function answerImport(target) {
             'Die Angaben werden als ungeprüfte Nachweise übernommen. Geänderte Kontrollen erhalten das Ergebnis „Ungeklärt“. Aktuelle Abweichungen setzen die Wirksamkeit aus.',
             'amber'
           ) +
+            signResult(answerNote(session.db, q, signed.found, p.by)) +
             pairs([
               ['Schutz der Datei', encrypted ? 'Verschlüsselt' : 'Unverschlüsselt'],
-              ['Gesendet an', e(q.to)],
-              ['Angabe aus der Datei', e(p.by)],
+              ['Gesendet an', foreign('', q.to)],
+              ['Angabe aus der Datei', foreign('', p.by)],
               ['Stand', deDate(p.date)],
               ['Anzahl', String(rows.length)]
             ]) +
             rows
               .map(
                 ({ r, question, reply, text, changed }) =>
-                  `<section class="checkrow">${hr(showName(r), pill(reply, reply === 'Ja' ? 'good' : 'warn'))}${hint(question)}${changed ? notice('Seit Ausgabe geändert. Heutige Prüffrage · ' + e(r.question), 'amber') : ''}${pre(text)}</section>`
+                  `<section class="checkrow">${hr(showName(r), pill(reply, reply === 'Ja' ? 'good' : 'warn'))}${hint(question)}${changed ? notice('Seit Ausgabe geändert. Heutige Prüffrage · ' + e(r.question), 'amber') : ''}${foreign('Text aus der Antwortdatei', text, true)}</section>`
               )
               .join('') +
             fdate('due', 'Nachweise gültig bis', days(30)),
           {
             submitText: 'Ungeprüft übernehmen',
+            hold: true,
             onSubmit: async (form) => {
               await update((db) => {
                 for (const row of rows) requireCurrent(db, row.r.id, row.r.v)
-                return takeReturn(db, p, form.due)
+                return takeReturn(db, p, form.due, signed.box)
               })
               go('requests')
               detailsQuestion(q.id)
@@ -1827,6 +2200,7 @@ function exportBundle() {
     ) +
       checkBox('include', 'Originalanhänge aktiver Einträge zusätzlich aufnehmen') +
       checkBox('confirm', 'Ich habe den Inhalt geprüft und wähle eine geeignete Ablage.') +
+      (session.db.signers ? signDetails('Prüfpaket unterschreiben', signName()) : '') +
       hint('Für eine Wiederherstellung stattdessen „Sicherung“ verwenden.'),
     {
       submitText: 'ZIP erstellen',
@@ -1837,13 +2211,19 @@ function exportBundle() {
         await refresh()
         alive(marker)
         ensure(session.meta.rev === rev, 'Der Bereich wurde verändert. Bitte das Prüfpaket erneut öffnen.')
-        const files = await makeBundle(session.db, data.include)
+        const signer = await takeSigner(data)
+        alive(marker)
+        const files = await makeBundle(session.db, data.include, signer, data.signName)
         alive(marker)
         const result = await bundleZip(files, sessionStop.signal)
         alive(marker)
         download('ISMS-Pruefpaket-' + day() + '.zip', result, 'application/zip')
         closeSheet()
-        announce('ZIP-Download angefordert · ' + bytes(result.length))
+        announce(
+          'ZIP-Download angefordert · ' +
+            bytes(result.length) +
+            (signer ? ' · unterschrieben' : session.db.signers ? ' · ohne Unterschrift' : '')
+        )
       }
     }
   )
@@ -1867,11 +2247,11 @@ async function allowMcp() {
       ))
     )
       return
-    const marker = epoch
+    const { signal } = sessionStop
     await registerTool(async () => {
-      alive(marker)
+      ensure(!signal.aborted, 'Bereich gesperrt.')
       await refresh()
-      alive(marker)
+      ensure(!signal.aborted, 'Bereich gesperrt.')
       return ctx.metrics()
     })
   }
@@ -1919,10 +2299,7 @@ function requestedPersist() {
 }
 async function handle(act, id = '', x = '') {
   if (act === 'pq' || act.startsWith('pq-')) return protect(act, id)
-  if (act === 'cancel') {
-    await cancelSheet()
-    return
-  }
+  if (act === 'sign' || act.startsWith('sign-')) return signatures(act, id)
   if (act === 'help') {
     popup('Hilfe und Datenschutz', helpText(), { wide: true })
     return
@@ -2212,6 +2589,10 @@ document.addEventListener('click', (ev) => {
     lock('Der Bereich ist gesperrt.')
     return
   }
+  if (act === 'cancel') {
+    dismiss()
+    return
+  }
   run(() => handle(act, id, x))
 })
 sheet.addEventListener('submit', (ev) => {
@@ -2222,17 +2603,19 @@ sheet.addEventListener('submit', (ev) => {
     // Zwischen dem Einlesen der Felder und dem Schreibabschluss keine späteren Tasten verlieren.
     const form = ev.target
     const values = Object.fromEntries(new FormData(form))
-    const focus = document.activeElement
-    form.inert = true
+    const focus = document.activeElement,
+      own = busy
+    freeze(form, true)
     try {
       await view.onSubmit(values)
     } finally {
-      if (form.isConnected) {
-        form.inert = false
+      // Nach einem Abbruch gehört das Formular schon dem nächsten Vorgang.
+      if (busy === own && form.isConnected) {
+        freeze(form, false)
         if (!ask.open && form.contains(focus)) focus.focus({ preventScroll: true })
       }
     }
-  })
+  }, true)
 })
 sheet.addEventListener('input', (ev) => {
   const el = ev.target

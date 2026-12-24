@@ -29,8 +29,12 @@ import {
   stateChip,
   riskChip,
   nice,
-  hint
+  hint,
+  foreign,
+  logAction,
+  logNames
 } from './ui.js'
+import { reveal } from './input.js'
 import { titleBar, heatmap, quick } from './dashboard.js'
 const specials = {
   open: 'Offen oder in Arbeit',
@@ -399,18 +403,18 @@ export function historyView(s, ctx, db, bin) {
         .map((r) =>
           line(ctx, r, {
             action: bin ? 'open' : 'event',
-            bottom: e(
-              (bin ? 'Entfernt' : r.action) +
-                ' · ' +
-                deTime(bin ? r.deleted : r.at) +
-                (r.actor ? ' · ' + r.actor : '')
-            ),
-            label:
+            bottom:
+              (bin ? 'Entfernt' : logAction(r)) +
+              ' · ' +
+              e(deTime(bin ? r.deleted : r.at)) +
+              (bin ? '' : logNames(r)),
+            label: reveal(
               r.title +
-              ' · ' +
-              (bin ? 'Wiederherstellen' : r.action) +
-              ' · ' +
-              deTime(bin ? r.deleted : r.at),
+                ' · ' +
+                (bin ? 'Wiederherstellen' : r.action) +
+                ' · ' +
+                deTime(bin ? r.deleted : r.at)
+            ),
             tail: pill(r.code || 'ISMS')
           })
         )
@@ -426,7 +430,7 @@ export function requests(s, ctx, db) {
       'Prüffragen als HTML-Datei weitergeben und die Antworten als ungeprüfte Nachweise einlesen.',
       b('receive', 'Antwort einlesen', 'file-up') + b('issue', 'Fragen auswählen', 'plus', '', 'primary')
     ) +
-    `<section class="card listpanel">${hr('Ausgaben', sizeBadge(qs.length), 'h2')}<div class="lines">${qs.map((q) => button('questionnaire', tileIcon('send') + `<span class="line-main"><strong>${e(q.to)}</strong><small>${q.id.slice(0, 8)} · ${q.items.length} ${q.items.length === 1 ? 'Frage' : 'Fragen'} · ${deDate(q.due)}</small></span>${pill(q.state, q.state === 'Eingegangen' ? 'good' : q.state === 'Offen' ? 'info' : 'plain')}${i('chevron-right', 16)}`, q.id, 'line')).join('') || empty('Noch kein Fragebogen', 'Die empfangende Stelle benötigt nur einen Browser. Ihre Antworten schickt sie als Datei über einen vereinbarten Weg zurück.', '', 'send')}</div></section>` +
+    `<section class="card listpanel">${hr('Ausgaben', sizeBadge(qs.length), 'h2')}<div class="lines">${qs.map((q) => button('questionnaire', tileIcon('send') + `<span class="line-main">${foreign('Gesendet an', q.to)}<small>${q.id.slice(0, 8)} · ${q.items.length} ${q.items.length === 1 ? 'Frage' : 'Fragen'} · ${deDate(q.due)}</small></span>${pill(q.state, q.state === 'Eingegangen' ? 'good' : q.state === 'Offen' ? 'info' : 'plain')}${i('chevron-right', 16)}`, q.id, 'line')).join('') || empty('Noch kein Fragebogen', 'Die empfangende Stelle benötigt nur einen Browser. Ihre Antworten schickt sie als Datei über einen vereinbarten Weg zurück.', '', 'send')}</div></section>` +
     notice(
       'Die Datei enthält die gewählten Kennungen, Titel und Fragen sowie den Rückgabetermin. Namen der Empfangenden, Antworten anderer Stellen und Anhänge bleiben im Arbeitsbereich. Die Fragen sind im Klartext. Für vertrauliche Antworten die geschützte Ausgabe wählen und die Passphrase separat austauschen.',
       'blue',

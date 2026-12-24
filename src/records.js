@@ -16,6 +16,9 @@ import { frameworks } from './catalog.js'
 import { auditResults } from './model.js'
 import { score, ok, done, day, days, deDate, deTime, terms } from './rules.js'
 import { fileAccept, bytes } from './vault.js'
+import { decisionNote } from './signed.js'
+import { proofNote, proofParts } from './exchange.js'
+import { signDetails, signResult } from './protection.js'
 import {
   e,
   i,
@@ -23,6 +26,9 @@ import {
   b,
   hr,
   pre,
+  foreign,
+  logAction,
+  logNames,
   aria,
   notice,
   actionRow,
@@ -187,12 +193,12 @@ export function editor(k, ctx, db, values, id) {
         : notice('Beim Speichern wird der aktuelle Stand der Kennzahlen festgehalten.')
       : '') +
     (doc
-      ? `<section class="subblock"><h3>Anhang</h3>${attachment ? hint(attachment.name + ' · ' + bytes(attachment.size)) + checkBox('noFile', 'Bisherigen Anhang aus dieser Fassung entfernen') : ''}${fileInput(attachment ? 'Anhang ersetzen' : 'Datei wählen', fileAccept, 'attachment', false)}${hint('Bis 8 MB je Datei und 24 MB pro Bereich einschließlich des Verlaufs. Internen Quellenverweis eintragen, wenn die Datei im geschützten Originalsystem bleiben soll. Anhänge werden erst beim Speichern übernommen.')}</section>`
+      ? `<section class="subblock"><h3>Anhang</h3>${attachment ? foreign('Dateiname', attachment.name) + hint(bytes(attachment.size)) + checkBox('noFile', 'Bisherigen Anhang aus dieser Fassung entfernen') : ''}${fileInput(attachment ? 'Anhang ersetzen' : 'Datei wählen', fileAccept, 'attachment', false)}${hint('Bis 8 MB je Datei und 24 MB pro Bereich einschließlich des Verlaufs. Internen Quellenverweis eintragen, wenn die Datei im geschützten Originalsystem bleiben soll. Anhänge werden erst beim Speichern übernommen.')}</section>`
       : '') +
     `<section class="subblock">${hr('Verknüpfungen')}${links ? hint('Mindestens ein ' + singular(links) + ' auswählen.') : hint('Verbindungen sind an beiden Einträgen sichtbar.')}${pickLinks(ctx, k, values.links, id, '', links || '')}</section>`
   )
 }
-export function signForm(r, ctx) {
+export function signForm(r, ctx, signing) {
   const blocker = ctx.block(r)
   const elevated = r.type === 'risk' && ctx.elevated(r)
   return `<p><strong>${e(showName(r))}</strong></p>${blocker ? notice(e(blocker), 'amber', 'triangle-alert') : ''}
@@ -205,7 +211,7 @@ export function signForm(r, ctx) {
  ${teamField('Prüfende Person', '')}
  ${fmemo('text', 'Begründung')}
  ${elevated ? fmemo('escalation', 'Zusätzliche Entscheidung der Leitung bei Annahme', '', 600, false) : ''}</div>
- ${hint('Der Vermerk dient der internen Dokumentation. Namen sind Selbstauskünfte ohne Identitätsprüfung oder elektronische Signatur.')}`
+ ${hint(`Der Vermerk dient der internen Dokumentation. ${signing ? 'Ohne Unterschrift sind Namen' : 'Namen sind'} Selbstauskünfte ohne Identitätsprüfung oder elektronische Signatur.`)}${signing ? signDetails('Entscheidung unterschreiben') : ''}`
 }
 export function auditForm(a, c) {
   const last = a.tests[c.id]
@@ -231,7 +237,7 @@ function program(r, ctx) {
       .map((c) => {
         const t = r.tests[c.id]
         return `<div class="question"><strong>${e(showName(c))}</strong>${hint(c.question)}
-  ${t ? pill(t.result, t.result === 'Abweichung' ? 'bad' : t.result === 'Bestanden' ? 'good' : 'plain') + hint(t.text + ' · ' + t.actor + ' · ' + deTime(t.at)) + (ctx.testState(r, c) === 'Geändert' ? pill('Kontrolle geändert', 'warn') : '') + (t.finding ? linkEntry(ctx.by.get(t.finding)) : '') : ''}
+  ${t ? pill(t.result, t.result === 'Abweichung' ? 'bad' : t.result === 'Bestanden' ? 'good' : 'plain') + foreign('Beobachtung', t.text, true) + foreign('Prüfende Person', t.actor) + hint(deTime(t.at)) + (ctx.testState(r, c) === 'Geändert' ? pill('Kontrolle geändert', 'warn') : '') + (t.finding ? linkEntry(ctx.by.get(t.finding)) : '') : ''}
   ${actionRow(b('open', 'Zur Kontrolle', 'arrow-right', c.id, 'small'), !ok(r) && r.start <= ctx.date ? b('examine', t ? 'Erneut prüfen' : 'Prüfen', 'clipboard-check', r.id, 'small primary', aria((t ? 'Erneut prüfen' : 'Prüfen') + ' · ' + showName(c)), c.id) : '')}</div>`
       })
       .join('') || hint('Über „Bearbeiten“ Kontrollen für das Audit auswählen.')
@@ -245,7 +251,7 @@ export function historyLines(db, id) {
         button(
           'event',
           i('history', 16) +
-            `<span class="line-main"><strong>${e(l.action)}</strong><small>${e(deTime(l.at))}${l.actor ? ' · ' + e(l.actor) : ''}</small></span>${i('chevron-right', 16)}`,
+            `<span class="line-main"><strong>${logAction(l)}</strong><small>${e(deTime(l.at))}</small>${logNames(l)}</span>${i('chevron-right', 16)}`,
           l.id,
           'line'
         )
@@ -253,32 +259,38 @@ export function historyLines(db, id) {
       .join('') || hint('Keine Ereignisse im gespeicherten Zeitraum.')
   )
 }
-export function fieldDetails(r) {
+export function fieldDetails(r, parts = {}) {
   const fields = r.type ? schema[r.type] : workspaceFields
   return pairs(
     fields
       .filter((f) => f.id !== 'title' && r[f.id])
       .map((f) => [
         f.label,
-        pre(describe(r, f)),
+        parts[f.id]
+          ? (parts[f.id][0] && pre(parts[f.id][0])) + foreign(parts[f.id][1], parts[f.id][2], true)
+          : pre(describe(r, f)),
         f.type === 'memo' || f.id === 'origin' || f.id === 'service'
       ])
   )
 }
+const signatureView = (db, r, past) => signResult(decisionNote(db, r, past)) + signResult(proofNote(db, r))
 export function eventView(log, ctx, db) {
   const r = log.before,
     x = ctx.by.get(log.subject)
   const can = !!r && !r.deleted && (log.type === 'scope' || (x && !x.deleted))
-  return `<p>${e(log.action)} · ${e(deTime(log.at))}</p><h3>${e(log.title)}</h3>${log.actor ? hint(log.actor) : ''}
- ${r ? '<section class="subblock"><h3>Stand vor dieser Änderung</h3>' + hint(r.title) + fieldDetails(r) + (r.links?.length ? hint('Bezüge · ' + r.links.map((id) => nameOf(ctx.by.get(id))).join(', ')) : '') + (r.decision ? decisionText(r, ctx) : '') + (r.attachment ? b('old-file', 'Anhang · ' + db.files[r.attachment].name, 'download', log.id, 'small') : '') + '</section>' : hint('Keine ältere Fassung zu diesem Schritt.')}
+  return `<p>${logAction(log)} · ${e(deTime(log.at))}</p>${logNames(log)}<h3>${e(log.title)}</h3>
+ ${r ? '<section class="subblock"><h3>Stand vor dieser Änderung</h3>' + hint(r.title) + fieldDetails(r, proofParts(db, r)) + (r.links?.length ? hint('Bezüge · ' + r.links.map((id) => nameOf(ctx.by.get(id))).join(', ')) : '') + (r.decision ? decisionText(r, ctx) : '') + (r.type ? signatureView(db, r, true) : '') + (r.attachment ? fileButton('old-file', db.files[r.attachment].name, log.id) : '') + '</section>' : hint('Keine ältere Fassung zu diesem Schritt.')}
  ${can ? notice('„Felder übernehmen“ kopiert Inhalte, Verknüpfungen und Anhang. Prüfvermerke, Auditprogramm-Ergebnisse und frühere Kennzahlen werden nicht übernommen.') : ''}
  ${actionRow(b('open', 'Aktueller Stand', 'arrow-right', log.subject), can ? b('restore-version', 'Felder übernehmen', 'history', log.id, 'primary') : '')}`
 }
+// Der Dateiname kommt aus der hochgeladenen Datei oder aus einer fremden Sicherung.
+const fileButton = (act, name, id) =>
+  button(act, i('download') + foreign('Anhang laden', name), id, 'flat text')
 function decisionText(r, ctx) {
   const d = r.decision
-  return `<div class="decision">${pill(d.ok ? acceptLabel[r.type] : 'Zurückgegeben', d.ok ? 'good' : 'warn')}<p>${pre(d.text)}</p>${d.escalation ? hint('Leitung · ' + d.escalation) : ''}
+  return `<div class="decision">${pill(d.ok ? acceptLabel[r.type] : 'Zurückgegeben', d.ok ? 'good' : 'warn')}${foreign('Begründung', d.text, true)}${d.escalation ? foreign('Entscheidung der Leitung', d.escalation, true) : ''}
  ${d.proofs?.length ? hint('Geprüfte Fassungen · ' + d.proofs.map((p) => nameOf(ctx.by.get(p.id)) + (ctx.by.get(p.id)?.v !== p.v ? ' (geändert)' : '')).join(', ')) : ''}
- <small>${e(d.actor)} · ${e(deTime(d.at))}</small></div>`
+ ${foreign('Prüfende Person', d.actor)}<small>${e(deTime(d.at))}</small></div>`
 }
 const quickLinks = {
   asset: ['risk', 'task', 'evidence'],
@@ -318,9 +330,9 @@ export function detail(ctx, db, r) {
  ${synthetic ? hint(frameworks[r.source]) : ''}
  ${k === 'risk' ? riskValues(r, ctx) : ''}
  ${problem ? notice(e(problem), 'amber', 'info') : ''}
- ${r.decision ? decisionText(r, ctx) : ''}
- ${fieldDetails(r)}
- ${attachment ? `<section class="subblock"><h3>Anhang</h3>${b('get-file', attachment.name, 'download', r.id, 'flat text')}${hint(bytes(attachment.size) + ' · SHA-256 ' + attachment.hash)}</section>` : ''}
+ ${r.decision ? decisionText(r, ctx) : ''}${signatureView(db, r)}
+ ${fieldDetails(r, proofParts(db, r))}
+ ${attachment ? `<section class="subblock"><h3>Anhang</h3>${fileButton('get-file', attachment.name, r.id)}${hint(bytes(attachment.size) + ' · SHA-256 ' + attachment.hash)}</section>` : ''}
  ${
    r.deleted
      ? ''

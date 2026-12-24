@@ -18,17 +18,12 @@ const lib = [
   ['fflate', 'fflate · ZIP-Dateien', 'MIT', 'https://github.com/101arrowz/fflate'],
   [
     '@noble/post-quantum',
-    '@noble/post-quantum · ML-KEM-768',
+    '@noble/post-quantum · ML-KEM-768 und ML-DSA-65',
     'MIT',
     'https://github.com/paulmillr/noble-post-quantum'
   ],
   ['@noble/hashes', '@noble/hashes · Hashfunktionen', 'MIT', 'https://github.com/paulmillr/noble-hashes'],
-  [
-    '@noble/curves',
-    '@noble/curves · Paketabhängigkeit',
-    'MIT',
-    'https://github.com/paulmillr/noble-curves'
-  ],
+  ['@noble/curves', '@noble/curves · Ed25519', 'MIT', 'https://github.com/paulmillr/noble-curves'],
   [
     'legal/Peilin-Wu.txt',
     'Apple Design Skill · Gestaltungshilfe',
@@ -57,6 +52,9 @@ const sources = [
   ['Web Crypto', 'https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey'],
   ['FIPS 203 · ML-KEM', 'https://csrc.nist.gov/pubs/fips/203/final'],
   ['NIST SP 800-227 · Schlüsselverkapselung', 'https://csrc.nist.gov/pubs/sp/800/227/final'],
+  ['FIPS 204 · ML-DSA', 'https://csrc.nist.gov/pubs/fips/204/final'],
+  ['RFC 8032 · Ed25519', 'https://www.rfc-editor.org/rfc/rfc8032'],
+  ['eIDAS · Verordnung (EU) Nr. 910/2014', 'https://eur-lex.europa.eu/eli/reg/2014/910/oj/deu'],
   ['HKDF', 'https://www.rfc-editor.org/rfc/rfc5869'],
   ['AES-GCM', 'https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams'],
   [
@@ -80,6 +78,7 @@ let notices =
   '\n\n' +
   sources.map(([t, l]) => '- [' + t + '](' + l + ')').join('\n') +
   '\n'
+let noble = ''
 for (const [pkg, name, license, url] of lib) {
   const local = pkg.startsWith('legal/')
   const version = local ? '' : ' ' + JSON.parse(await load('node_modules/' + pkg + '/package.json')).version
@@ -87,6 +86,7 @@ for (const [pkg, name, license, url] of lib) {
     .replaceAll('\r\n', '\n')
     .trimEnd()
   const heading = name + version + ' · ' + license
+  if (pkg.startsWith('@noble/')) noble += heading + '\n' + url + '\n\n' + text + '\n\n'
   notices += '\n## [' + heading + '](' + url + ')\n\n~~~text\n' + text + '\n~~~\n'
   legal +=
     '<details><summary>' +
@@ -146,7 +146,8 @@ const pack = async (name, vars = {}) =>
     })
   ).outputFiles[0].text.trim()
 const worker = await pack('worker')
-const response = await pack('questionnaire')
+const response = await pack('questionnaire', { SIGN: false })
+const signing = await pack('questionnaire', { SIGN: true })
 const version = JSON.parse(await load('package.json')).version
 const js = await pack('app', {
   ICON_SET: all,
@@ -155,7 +156,10 @@ const js = await pack('app', {
   APP_VERSION: version,
   ZIP_WORKER: worker,
   RESPONSE_HASH: hash(response),
-  RESPONSE_SCRIPT: response
+  RESPONSE_SCRIPT: response,
+  SIGNING_HASH: hash(signing),
+  SIGNING_SCRIPT: signing,
+  RESPONSE_NOTICES: esc(noble.trim())
 })
 const css = (
   await transform(await load('src/style.css'), {
@@ -165,7 +169,8 @@ const css = (
     legalComments: 'none'
   })
 ).code.trim()
-if (/<\/script/i.test(js + response) || /<\/style/i.test(css)) throw new Error('Nicht maskierte Endmarke.')
+if (/<\/script/i.test(js + response + signing) || /<\/style/i.test(css))
+  throw new Error('Nicht maskierte Endmarke.')
 const csp = `default-src 'none'; script-src 'sha256-${hash(js)}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src blob:; frame-src 'none'; form-action 'none'; base-uri 'none'`
 const html = `<!doctype html>
 <html lang="de">
