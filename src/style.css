@@ -109,6 +109,7 @@ body,
 h1,
 h2,
 h3,
+h4,
 p,
 dl,
 dd,
@@ -260,6 +261,36 @@ pre,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-width: 100%;
+}
+.foreign {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--field);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 440;
+  line-height: 1.45;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.foreign small {
+  display: block;
+}
+dd .foreign:not(:first-child),
+.line-main .foreign {
+  margin-top: 5px;
+}
+.foreign li {
+  list-style: none;
+}
+.foreign li + li {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--stroke);
 }
 pre {
   font:
@@ -1933,7 +1964,7 @@ dd {
 body[aria-busy='true'] {
   cursor: progress;
 }
-body[aria-busy='true'] #sheet :is(button, input, select, textarea) {
+body[aria-busy='true'] #sheet :is(button:not([data-act='cancel']), input, select, textarea) {
   pointer-events: none;
 }
 
@@ -3025,6 +3056,20 @@ body[aria-busy='true'] #sheet :is(button, input, select, textarea) {
   }
   #printout p {
     margin-block: 4pt;
+  }
+  #printout .foreign {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 6pt 0 0;
+    padding: 0 4pt;
+    font: inherit;
+    vertical-align: top;
+  }
+  #printout .foreign small {
+    display: inline;
+  }
+  #printout .foreign small::after {
+    content: ': ';
   }
   #printout table {
     border-collapse: collapse;

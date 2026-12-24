@@ -15,6 +15,8 @@ import { catalogue } from './catalog.js'
 import { inspect, isoDate, day, now, months, lower, ok } from './rules.js'
 
 import { uid, isId, ensure, equal, plain, safeString } from './input.js'
+import { validSigners, validBox } from './signed.js'
+import { fileSize } from './returns.js'
 export { uid, isId, ensure, equal, plain, safeString }
 export const maxRows = 6000,
   maxHistory = 2500,
@@ -414,6 +416,7 @@ function validateRow(r, db, ctx, prior = false) {
       'at',
       'created',
       'decision',
+      'signature',
       'deleted',
       'links',
       ...props(schema[k]),
@@ -445,6 +448,8 @@ function validateRow(r, db, ctx, prior = false) {
       'Ungültiger Folgetermin.'
     )
   if ('batch' in r) ensure(safeString(r.batch, 90), 'Ungültige Herkunft.')
+  if ('signature' in r)
+    ensure(signLabels[k] && validBox(r.signature), 'Unlesbare Unterschrift in ' + r.code + '.')
   if ('decision' in r) {
     const d = r.decision
     ensure(
@@ -524,7 +529,8 @@ export function validateData(db) {
       'files',
       'log',
       'created',
-      'requests'
+      'requests',
+      'signers'
     ]) &&
       db.schema === 1 &&
       isId(db.identity) &&
@@ -533,6 +539,8 @@ export function validateData(db) {
     'Diese Sicherung wird nicht unterstützt.'
   )
   validScope(db.scope)
+  if ('signers' in db)
+    ensure(validSigners(db.signers, stamp), 'Ungültige Liste der Unterschriftsschlüssel.')
   ensure(
     Array.isArray(db.rows) &&
       db.rows.length <= maxRows &&
@@ -568,7 +576,9 @@ export function validateData(db) {
   )
   for (const q of db.requests) {
     ensure(
-      shape(q, ['id', 'due', 'to', 'items', 'state', 'sources']) &&
+      shape(q, ['id', 'due', 'to', 'items', 'state', 'sources', 'sign', 'answer']) &&
+        (!('sign' in q) || q.sign === true) &&
+        (!('answer' in q) || (q.state === 'Eingegangen' && validBox(q.answer, fileSize))) &&
         isoDate(q.due) &&
         safeString(q.to, 90) &&
         ['Offen', 'Eingegangen', 'Zurückgezogen'].includes(q.state),

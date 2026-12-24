@@ -3,7 +3,7 @@
   "description": "ISMS Studio · Risiken, Anwendbarkeit und Audits in einer lokalen HTML-Datei",
   "private": true,
   "license": "UNLICENSED",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "engines": {
     "node": ">=22.16"
@@ -14,6 +14,7 @@
     "test": "npm run check && node --test tests/*.test.mjs",
     "qa": "node tests/run.mjs",
     "qa:pq": "node tests/postquantum.mjs",
+    "qa:sign": "node tests/signatures.mjs",
     "qa:extras": "node tests/extras.mjs",
     "qa:safety": "node tests/safety.mjs",
     "qa:forms": "node tests/questionnaire.mjs",
@@ -21,12 +22,15 @@
     "qa:transfer": "node tests/transfer.mjs",
     "qa:visual": "node tests/visual.mjs",
     "qa:search": "node tests/search.mjs",
+    "qa:fields": "node tests/fields.mjs",
     "qa:summary": "node tools/bilanz.mjs",
-    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:search && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:pq && npm run qa:summary",
+    "qa:all": "npm test && npm run qa && npm run qa:safety && npm run qa:visual && npm run qa:search && npm run qa:fields && npm run qa:forms && npm run qa:relay && npm run qa:transfer && npm run qa:extras && npm run qa:pq && npm run qa:sign && npm run qa:summary",
     "format": "prettier --write 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'",
     "format:check": "prettier --check 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs'"
   },
   "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
     "@noble/post-quantum": "0.8.0",
     "@primer/octicons": "19.44.0",
     "fflate": "0.8.4",
@@ -37,5 +41,9 @@
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "prettier": "3.10.3"
+  },
+  "overrides": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0"
   }
 }

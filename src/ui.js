@@ -1,6 +1,7 @@
 import { symbols, showName, nameOf, displayField, priority } from './schema.js'
 
 import { deDate, deTime, band, tones } from './rules.js'
+import { reveal } from './input.js'
 export const e = (s) =>
   String(s ?? '')
     .replaceAll('&', '&amp;')
@@ -38,12 +39,22 @@ export const hint = (t) => '<p class="hint">' + e(t) + '</p>'
 export const actionRow = (...list) => `<div class="actions">${list.join('')}</div>`
 export const empty = (title, text, action = '', symbol = 'inbox') =>
   `<div class="empty">${tileIcon(symbol, 'plain', 24)}<h3>${e(title)}</h3>${text ? hint(text) : ''}${action}</div>`
-export const hr = (txt, tail = '', el = 'h3') =>
-  `<div class="between"><${el}>${e(txt)}</${el}>${tail}</div>`
+export const headRow = (html, tail = '', el = 'h3') =>
+  `<div class="between"><${el}>${html}</${el}>${tail}</div>`
+export const hr = (txt, tail, el) => headRow(e(txt), tail, el)
 export const linkEntry = (r, cls = 'flat text') => b('open', showName(r), symbols[r.type], r.id, cls)
 export const pairs = (items) =>
   `<dl class="facts">${items.map(([t, h, wide]) => `<div${wide ? ' class="wide"' : ''}><dt>${e(t)}</dt><dd>${h || '–'}</dd></div>`).join('')}</dl>`
 export const pre = (t) => `<span class="pre">${e(t)}</span>`
+// Namen, Dateinamen und Antworten aus fremder Hand. Beschriftung und Rahmen trennen sie vom Text der App.
+export const bdi = (t, lines) => `<bdi>${e(reveal(t, lines))}</bdi>`
+export const foreign = (label, t, lines) =>
+  `<span class="foreign">${label ? `<small>${e(label)}</small>` : ''}${bdi(t, lines)}</span>`
+// Im Verlauf folgt auf die Aktion der App oft ein eingetragener Name, etwa der eines Schlüssels.
+export const logAction = (l) => bdi(l.action.split(' · ', 1)[0])
+export const logNames = ({ action, actor }) =>
+  (action.includes(' · ') ? foreign('Angabe zum Ereignis', action.slice(action.indexOf(' · ') + 3)) : '') +
+  (actor ? foreign('Prüfende Person', actor) : '')
 export const pct = (n, total) => (total ? Math.round((100 * n) / total) + ' %' : '–')
 export const nice = (n) => Number(n).toLocaleString('de-DE', { maximumFractionDigits: 6 })
 export const who = (x) =>
@@ -81,7 +92,7 @@ export const options = (pairs, v) =>
     })
     .join('')
 export const select = (label, key, opts, value, cls = '') =>
-  `<label class="picker ${cls}"><span class="sr">${e(label)}</span><select data-filter="${key}">${options(opts, value)}</select>${i('chevron-down', 15)}</label>`
+  `<label class="picker ${cls}"><span class="sr">${e(label)}</span><select data-filter="${key}" autocomplete="off">${options(opts, value)}</select>${i('chevron-down', 15)}</label>`
 export const seg = (key, values, v, label, cls = '') =>
   `<div class="seg ${cls}" role="group"${aria(label)}>${values.map(([id, text, ic]) => b('switch', text, ic, id, '', attr('aria-pressed', String(v) === String(id)), key)).join('')}</div>`
 export function describe(r, f) {
@@ -137,6 +148,8 @@ export const submitBar = (label, icon = 'check', left = '', cls = 'primary') =>
 export function fieldView(f, v = '', opts = {}) {
   const { type, id, label, required, max, rows } = f,
     key = (opts.prefix || 'input-') + id
+  // Firefox legt Textfelder und Auswahllisten sonst lesbar in seiner Sitzungsdatei ab. Dafür zählt nur das
+  // Attribut am Feld selbst, nicht das am Formular.
   const a =
     attr('id', key) +
     attr('name', id) +
@@ -144,7 +157,7 @@ export function fieldView(f, v = '', opts = {}) {
     (max ? ' maxlength="' + max + '"' : '') +
     (opts.locked ? ' readonly' : '') +
     (opts.auto ? ' autofocus' : '') +
-    (opts.extra || '')
+    (opts.extra || ' autocomplete="off"')
   let child
   if (type === 'choice') child = `<select${a}>${options(f.values, v)}</select>`
   else if (type === 'memo') child = `<textarea${a} rows="${rows || 3}">${e(v)}</textarea>`

@@ -1,8 +1,29 @@
-import { b, button, e, hint, notice, tileIcon, i, actionRow, fileInput, passFields } from './ui.js'
+import {
+  b,
+  button,
+  e,
+  hint,
+  notice,
+  tileIcon,
+  i,
+  actionRow,
+  fileInput,
+  passFields,
+  ftext,
+  fieldView,
+  headRow,
+  foreign,
+  pill,
+  aria
+} from './ui.js'
+import { deTime } from './rules.js'
+import { reveal } from './input.js'
+import { signNote } from './signing.js'
+import { nameFromBackup, nameInList } from './signed.js'
 
-export const fingerprint = (keyId) =>
-  `<div class="pq-fingerprint"><strong>${i('fingerprint')} SHA-256 · öffentlicher Schlüssel</strong><code dir="ltr">${
-    /^[a-f0-9]{64}$/.test(keyId)
+export const fingerprint = (keyId, label = 'öffentlicher Schlüssel') =>
+  `<div class="pq-fingerprint"><strong>${i('fingerprint')} SHA-256 · ${label}</strong><code dir="ltr">${
+    /^([a-f0-9]{32}){1,2}$/.test(keyId)
       ? e(
           String(keyId)
             .toUpperCase()
@@ -112,5 +133,123 @@ export function readyKeys(keys) {
     actionRow(b('pq-download', 'Öffentliche Datei laden', 'file-key', 'public')) +
     '<hr>' +
     actionRow(b('pq', 'Zurück zur Übersicht', 'arrow-left', '', 'flat text'))
+  )
+}
+
+export const signResult = (note, icon = 'stamp') =>
+  note
+    ? notice(e(note.text), note.tone, icon) +
+      note.names.map(([label, name]) => foreign(label, name)).join('')
+    : ''
+// Bis zum Vergleich ist der Name nur eine Angabe aus der fremden Sicherung.
+export const signerName = (s) => foreign(s.at ? nameInList : nameFromBackup, s.name)
+export const signPrint = (keyId) => fingerprint(keyId, 'Unterschriftsschlüssel')
+export const signEntry = () => b('sign', 'Unterschriften', 'stamp')
+export const signFields = (required = false) =>
+  fileInput('Private Unterschriftsdatei', '.isms-sign-key', 'signFile', required) +
+  fieldView(
+    { id: 'signPass', label: 'Passphrase der Unterschriftsdatei', type: 'password', max: 256, required },
+    '',
+    { wide: true, extra: ' autocomplete="off"' }
+  )
+export const signName = (required = false) =>
+  ftext('signName', 'Unterzeichnende Person', '', 90, required, { wide: true })
+// Bleibt zugeklappt. Unterschrieben wird erst, wenn eine Datei gewählt ist.
+export const signDetails = (title, extra = '') =>
+  `<details><summary>${e(title)}</summary>${hint('Freiwillig. Ohne ausgewählte Datei wird nichts unterschrieben. Die App speichert die Datei nicht.')}${extra}${signFields()}${hint(signNote)}</details>`
+
+export function signMenu(db) {
+  const list = db?.signers || []
+  return (
+    notice(signNote, 'blue', 'stamp') +
+    (db
+      ? '<h3>Hinterlegte Schlüssel</h3>' +
+        (list
+          .map(
+            (s) =>
+              `<section class="checkrow">${headRow(signerName(s), pill(s.at ? 'Verglichen' : 'Nicht verglichen', s.at ? 'good' : 'warn'), 'h4')}${signPrint(s.id)}${hint(
+                s.at
+                  ? 'Fingerabdruck bestätigt am ' + deTime(s.at)
+                  : 'Aus einer Sicherung übernommen. Bis zum Vergleich gilt der Schlüssel als nicht bestätigt.'
+              )}${actionRow(
+                s.at
+                  ? ''
+                  : b('sign-confirm', 'Fingerabdruck vergleichen', 'fingerprint', s.id, 'small primary'),
+                b(
+                  'sign-remove',
+                  'Entfernen',
+                  'trash-2',
+                  s.id,
+                  'flat text red',
+                  aria('Entfernen · ' + reveal(s.name))
+                )
+              )}</section>`
+          )
+          .join('') ||
+          hint(
+            'Noch kein Schlüssel hinterlegt. Freigaben und Prüfpakete lassen sich unterschreiben, sobald ein eigener Schlüssel hier eingetragen ist.'
+          )) +
+        '<div class="lines">' +
+        entry(
+          'sign-add',
+          'file-key',
+          'Öffentlichen Schlüssel hinterlegen',
+          'Namen selbst vergeben und den Fingerabdruck vergleichen.'
+        ) +
+        '</div>'
+      : '') +
+    '<h3>Unterschriftsdateien</h3><div class="lines">' +
+    entry(
+      'sign-keys',
+      'key-round',
+      'Unterschriftspaar erstellen',
+      'Private Datei zum Unterschreiben und öffentliche Datei zum Prüfen.'
+    ) +
+    entry(
+      'sign-check',
+      'file-check',
+      'Unterschriftsdatei prüfen',
+      'Passphrase testen und öffentliche Datei erneut laden.'
+    ) +
+    '</div><h3>Sicherungen und Prüfpakete</h3><div class="lines">' +
+    entry(
+      'sign-backup',
+      'file-lock',
+      'Sicherung unterschreiben',
+      'Zu einer .isms- oder .isms-pq-Datei eine eigene Unterschriftsdatei erzeugen.'
+    ) +
+    entry(
+      'sign-bundle',
+      'file-archive',
+      'Prüfpaket prüfen',
+      'Unterschrift prüfen und fehlende, zusätzliche oder geänderte Dateien nennen.'
+    ) +
+    '</div>'
+  )
+}
+export function readySigner(keys) {
+  return (
+    notice(
+      keys.privateFile
+        ? 'Unterschriftspaar erstellt. Speichere zuerst die private Datei und lege eine getrennte Sicherheitskopie davon an.'
+        : 'Unterschriftsdatei und Passphrase stimmen überein.',
+      'green',
+      'circle-check'
+    ) +
+    signPrint(keys.keyId) +
+    (keys.privateFile
+      ? '<h3>Privat aufbewahren</h3>' +
+        hint(
+          'Die Datei .isms-sign-key und ihre Passphrase brauchst du für jede Unterschrift. Sie öffnet keine Bereiche. Lade sie vor dem Schließen dieses Fensters herunter.'
+        ) +
+        actionRow(b('sign-download', 'Private Datei laden', 'file-lock', 'private', 'primary'))
+      : '') +
+    '<h3>Zur Weitergabe</h3>' +
+    hint(
+      'Mit der öffentlichen Datei .isms-sign-pub prüfen andere deine Unterschriften. Gleiche den Fingerabdruck über einen zweiten, vertrauten Weg ab.'
+    ) +
+    actionRow(b('sign-download', 'Öffentliche Datei laden', 'file-key', 'public')) +
+    '<hr>' +
+    actionRow(b('sign', 'Zurück zur Übersicht', 'arrow-left', '', 'flat text'))
   )
 }

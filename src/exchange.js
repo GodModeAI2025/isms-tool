@@ -3,6 +3,7 @@ import { frameworks } from './catalog.js'
 import { lower, isoDate, day, score, maxCIA, band, deDate, relationText } from './rules.js'
 import { save, ensure, uid, event, values, safeString, plain, isId, current } from './model.js'
 import { utf } from './vault.js'
+import { answerNote, answerState, quote, signatureMark, usesSignature } from './signed.js'
 
 export const safeCsv = (s) => {
   const t = String(s ?? '')
@@ -343,7 +344,7 @@ export function calendar(ctx, db) {
     .map(wrap)
     .join('\r\n')
 }
-export function issue(db, ids, to, due) {
+export function issue(db, ids, to, due, sign = false) {
   ensure(safeString(to, 90) && to.trim(), 'Empfangende Stelle angeben.', 'to')
   ensure(isoDate(due) && due >= day(), 'Ein heutiges oder künftiges Datum wählen.', 'due')
   ensure(
@@ -360,7 +361,8 @@ export function issue(db, ids, to, due) {
     due,
     to: to.trim(),
     items: controls.map((c) => ({ id: c.id, v: c.v, ref: c.ref, title: c.title, question: c.question })),
-    state: 'Offen'
+    state: 'Offen',
+    ...(sign && { sign: true })
   }
   ensure(db.requests.length < 300, 'Maximal 300 Fragebögen pro Arbeitsbereich.')
   db.requests.push(q)
@@ -396,30 +398,56 @@ export function checkReturn(db, p) {
     return { r, question: item.question, reply: a.reply, text: a.text, changed: r.v !== item.v }
   })
 }
-export function takeReturn(db, p, due) {
+const changedNote = 'Kontrolle seit Versand geändert. Erneut abgleichen.\n'
+// Was aus einer Antwort in den Nachweis übergeht. Später dient es zum Vergleich mit dem Unterschriebenen.
+const proofFrom = (db, q, p, { question, reply, text }, changed) => ({
+  observed: p.date,
+  // Der Name stammt vom Absender. Wo Unterschriften im Spiel sind, steht er deshalb als Angabe am Ende.
+  origin:
+    'Selbstauskunft · ' +
+    (usesSignature(db, q)
+      ? q.id.slice(0, 8) + ' · Angegebener Name ' + quote(p.by)
+      : p.by + ' · ' + q.id.slice(0, 8)),
+  result: changed || reply === 'Unklar' ? 'Ungeklärt' : reply === 'Ja' ? 'Positiv' : 'Abweichung',
+  note: (changed ? changedNote : '') + question.slice(0, 2000) + '\n\n' + reply + ' · ' + text
+})
+// Zur Anzeige eines Nachweises aus einer Antwort. Eigener Wortlaut und Angaben des Absenders getrennt,
+// nach einer Bearbeitung oder in älterer Form steht das ganze Feld als fremde Angabe da.
+export function proofParts(db, r) {
+  const q = db.requests.find((x) => x.sources?.includes(r.id))
+  if (!q) return {}
+  const whole = 'Enthält Angaben des Absenders'
+  const from = 'Selbstauskunft · ' + q.id.slice(0, 8),
+    by = from + ' · Angegebener Name „'
+  const question = q.items[q.sources.indexOf(r.id)].question.slice(0, 2000) + '\n\n',
+    own = [question, changedNote + question].find((t) => r.note.startsWith(t)) ?? '',
+    reply = own && /^(Ja|Nein|Unklar) · /.exec(r.note.slice(own.length))
+  return {
+    origin:
+      r.origin.startsWith(by) && r.origin.endsWith('“')
+        ? [from, 'Angegebener Name', r.origin.slice(by.length, -1)]
+        : ['', whole, r.origin],
+    note: reply
+      ? [own + reply[1], 'Text aus der Antwortdatei', r.note.slice(own.length + reply[0].length)]
+      : ['', whole, r.note]
+  }
+}
+export function takeReturn(db, p, due, box) {
   ensure(isoDate(due) && due >= day(), 'Eine Gültigkeit ab heute angeben.', 'due')
   const rows = checkReturn(db, p),
     q = db.requests.find((x) => x.id === p.id)
+  if (box) q.answer = box
   const ids = rows.map(
-    ({ r, question, text, reply, changed }) =>
+    (row) =>
       save(
         db,
         'evidence',
         {
-          title: ('Rückmeldung · ' + r.ref + ' · ' + q.to).slice(0, 148),
-          owner: r.owner || db.scope.owner,
-          observed: p.date,
+          title: ('Rückmeldung · ' + row.r.ref + ' · ' + q.to).slice(0, 148),
+          owner: row.r.owner || db.scope.owner,
           due,
-          origin: 'Selbstauskunft · ' + p.by + ' · ' + q.id.slice(0, 8),
-          result: changed || reply === 'Unklar' ? 'Ungeklärt' : reply === 'Ja' ? 'Positiv' : 'Abweichung',
-          note:
-            (changed ? 'Kontrolle seit Versand geändert. Erneut abgleichen.\n' : '') +
-            question.slice(0, 2000) +
-            '\n\n' +
-            reply +
-            ' · ' +
-            text,
-          links: [r.id]
+          ...proofFrom(db, q, p, row, row.changed),
+          links: [row.r.id]
         },
         '',
         { action: 'Antwort eingelesen' }
@@ -427,6 +455,35 @@ export function takeReturn(db, p, due) {
   )
   q.state = 'Eingegangen'
   q.sources = ids
-  event(db, db.scope, 'Antwort erhalten · ' + q.to)
+  const mark = usesSignature(db, q) ? signatureMark(answerState(db, q)) : ''
+  event(db, db.scope, ('Antwort erhalten' + mark + ' · ' + q.to).slice(0, 250))
   return ids
+}
+// Ergebnis zu einer übernommenen Antwort, am Fragebogen und mit r an einem ihrer Nachweise.
+export function returnNote(db, q, r) {
+  if (q?.state !== 'Eingegangen') return null
+  const found = answerState(db, q)
+  let more = ''
+  if (r && found.value) {
+    const j = q.sources.indexOf(r.id),
+      item = q.items[j],
+      row = { ...found.value.answers?.[j], question: item.question }
+    found.covers =
+      r.links.includes(item.id) &&
+      !r.attachment &&
+      [false, true].some((changed) =>
+        Object.entries(proofFrom(db, q, found.value, row, changed)).every(
+          ([k, v]) => r[k] === String(v).trim()
+        )
+      )
+    more = found.covers
+      ? ' Dieser Nachweis gibt die unterschriebene Antwort unverändert wieder.'
+      : ' Dieser Nachweis gibt die unterschriebene Antwort nicht mehr unverändert wieder.'
+  }
+  return answerNote(db, q, found, found.value?.by, more)
+}
+export function proofNote(db, r) {
+  const q = db.requests.find((x) => x.sources?.includes(r.id))
+  const note = returnNote(db, q, r)
+  return note && { ...note, text: 'Antwort zum Fragebogen ' + q.id.slice(0, 8) + ' · ' + note.text }
 }

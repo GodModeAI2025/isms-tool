@@ -2,7 +2,7 @@
 
 **Welches Risiko gehört zu welchem System? Wer kümmert sich darum? Und reicht der Nachweis noch aus?** ISMS Studio verbindet diese Fragen in einem lokalen Informationssicherheitsmanagementsystem. Es läuft als einzelne HTML-Datei auf Deutsch. Der Betrieb erfordert weder ein Konto noch einen Anwendungsserver.
 
-[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.1.1/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
+[Im Browser öffnen](https://godmodeai2025.github.io/isms-tool/) · [HTML herunterladen](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.2.0/ISMS-Studio.html) · [Paket mit Anleitung](https://github.com/GodModeAI2025/isms-tool/releases/download/v1.2.0/ISMS-Studio.zip) · [Arbeitsabläufe und Datenschutz](docs/ANLEITUNG.md) · [Prüfbericht](docs/PRUEFUNG.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)
 
 ![Übersicht des fiktiven Bereichs Digitaler Betrieb mit Risikomatrix, Kontrollen und Fristen](docs/uebersicht.png)
 
@@ -11,6 +11,17 @@
 1. **Datei öffnen.** Die heruntergeladene `ISMS-Studio.html` oder die `index.html` aus dem Repository in einem aktuellen Browser öffnen. Über „Browser testen“ lassen sich die Voraussetzungen prüfen. Für den Einstieg im Beispielbereich auf eine belegte Zelle der Risikomatrix klicken.
 2. **Eigene Daten trennen.** Für den klassischen Schutz „Eigener Bereich“ wählen, Geltungsbereich und Verantwortung eintragen und eine starke Passphrase festlegen. Für einen Bereich mit Schlüsseldatei die Bereichsauswahl öffnen und „Post-Quanten-Schutz“ wählen. Die Demo speichert unverschlüsselt. Die Passphrase eines eigenen Bereichs kann niemand zurücksetzen.
 3. **Regelmäßig sichern.** Den ersten Download aufbewahren. Nach Änderungen über „Sicherung erstellen“ eine aktuelle `.isms`- oder `.isms-pq`-Datei getrennt vom Browserprofil ablegen. Die Wiederherstellung öffnet eine eigene Kopie.
+
+## Wenn du schon mit 1.1.1 oder älter gearbeitet hast
+
+Bis Version 1.1.1 schrieb Firefox mehrzeilige Texte und Auswahllisten beim Ausfüllen oder Bearbeiten, teils schon beim Öffnen eines Eintrags, lesbar in sein Profil auf der Festplatte. Das galt auch für verschlüsselte Bereiche und für den ausfüllbaren Fragebogen. Einzeilige Felder und Passphrasen waren nicht dabei. Chrome legte auf diese Weise die Person ab, die im Registerfilter ausgewählt war. Seit Version 1.1.2 ist das behoben, alte Reste räumt das Update aber nicht weg.
+
+Erstelle vor dem Aufräumen eine Sicherung. **In beiden Browsern ist im Löschdialog von Haus aus auch das Häkchen für Cookies und Website-Daten gesetzt. Nimm es heraus, sonst löschst du deine Bereiche mit.**
+
+- **Firefox:** Im Menü „Chronik“ auf „Neueste Chronik löschen…“ gehen und „Gesamter Zeitraum“ wählen. Bei „Cookies und Website-Daten“ und den übrigen Punkten das Häkchen entfernen, nur „Browser- und Download-Chronik“ bleibt angehakt. Nach dem Löschen Firefox einmal beenden.
+- **Chrome:** In den Einstellungen unter „Datenschutz und Sicherheit“ auf „Browserdaten löschen“ gehen und über „Mehr“ die „Gesamte Zeit“ wählen. Bei „Cookies und andere Websitedaten“ und den übrigen Punkten das Häkchen entfernen, nur „Browserverlauf“ bleibt angehakt. Nach dem Löschen Chrome neu starten und wieder beenden.
+
+Noch offene Fragebögen über „HTML erneut laden“ neu ausgeben. [Messung und Einzelheiten](docs/PRUEFUNG.md#eingaben-im-browserprofil)
 
 ## Mit einer Schlüsseldatei arbeiten
 
@@ -21,6 +32,19 @@ Unter **Arbeitsbereiche → Post-Quanten-Schutz** ein Schlüsselpaar erstellen. 
 - **Für Empfänger sichern** verwendet die öffentliche Datei (`.isms-pub`) der anderen Person. Vor dem Download den vollständigen Fingerabdruck über einen zweiten vertrauenswürdigen Weg vergleichen.
 
 [Einrichtung und Wiederherstellung](docs/ANLEITUNG.md#post-quanten-schutz) · [Technisches Dateiformat](docs/SCHLUESSEL.md)
+
+## Unterschreiben, wenn es gebraucht wird
+
+Unter **Arbeitsbereiche → Unterschriften** lässt sich ein eigenes Unterschriftspaar erstellen. Die private Datei (`.isms-sign-key`) und ihre Passphrase werden bei jeder Unterschrift abgefragt und nicht gespeichert. Die öffentliche Datei (`.isms-sign-pub`) wird im Bereich mit selbst vergebenem Namen und verglichenem Fingerabdruck hinterlegt. Ab dann bieten Freigaben und Prüfpakete eine Unterschrift an.
+
+- **Freigaben** zeigen, ob die Unterschrift den heutigen Inhalt des Eintrags noch abdeckt. Bei Kontrollen gilt das auch für die geprüften Nachweise.
+- **Prüfpakete** erhalten auf Wunsch eine Unterschrift über das Verzeichnis aller Dateien. Beim Prüfen nennt die App fehlende, zusätzliche und geänderte Dateien. Eine ZIP-Datei, die andere Programme anders auspacken könnten, weist sie ab.
+- **Sicherungen** bleiben unverändert. Die Unterschrift liegt als eigene Datei (`.isms-sig`) daneben.
+- **Fragebögen** können so ausgegeben werden, dass die antwortende Stelle ihre Rückgabe unterschreibt. Die Unterschrift bleibt am Fragebogen und wird bei jeder Anzeige neu geprüft. Fingerabdruck und öffentliche Datei zeigt der Bogen nach jeder Unterschrift und auf Wunsch erneut.
+
+Namen, Dateinamen und Texte anderer stehen in einem beschrifteten Rahmen, getrennt vom Prüfergebnis der App. In Berichten gilt das erst, wenn der Bereich Unterschriften verwendet.
+
+Eine Unterschrift belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur nach eIDAS. Wem ein Schlüssel gehört, regelt die Organisation. Wer keine Unterschriften verwendet, speichert und exportiert wie bisher. Berichte und Prüfpakete sind dann unverändert, nur in den Ansichten der App stehen die Rahmen trotzdem. [So geht es](docs/ANLEITUNG.md#8-optional-unterschriften-verwenden)
 
 ## Eine Kontrolle vom Risiko bis zum Bericht verfolgen
 
@@ -35,7 +59,7 @@ Für einen kritischen Dienst wird ein Ausfall als Risiko erfasst. Eine zuständi
 | Prüfen und nachhalten | Richtlinien, Lieferanten, Vorfälle, Audits mit Prüfliste, Feststellungen, Ziele und Leitungsbewertungen |
 | Ergebnisse weitergeben | Sechs druckfähige Berichte, CSV-Register, Kalenderdatei und ZIP-Prüfpaket mit optionalen Anhängen |
 
-**Einsatzgrenzen.** Das Werkzeug unterstützt die eigene Beurteilung. Die Kennzahlen bewerten Einträge im gewählten Bereich. Sie geben weder einen Zertifizierungsstand noch eine rechtliche Einstufung an. Es gibt keine automatische Untersuchung von IT-Systemen, kein zentrales Benutzerverzeichnis und keinen Versand an Dritte. Freigaben sind lokale Prüfvermerke. Das Prüfpaket und die Berichte enthalten Klartext.
+**Einsatzgrenzen.** Das Werkzeug unterstützt die eigene Beurteilung. Die Kennzahlen bewerten Einträge im gewählten Bereich. Sie geben weder einen Zertifizierungsstand noch eine rechtliche Einstufung an. Es gibt keine automatische Untersuchung von IT-Systemen, kein zentrales Benutzerverzeichnis und keinen Versand an Dritte. Freigaben ohne Unterschrift sind lokale Prüfvermerke mit selbst angegebenem Namen. Das Prüfpaket und die Berichte enthalten Klartext.
 
 ## Entwicklung
 
@@ -47,6 +71,6 @@ npm run build
 npm test
 ~~~
 
-`src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
+`src/` enthält die Fachlogik, Oberfläche und Vorlagen. `tools/build.mjs` bündelt die App, den separaten Fragebogen in zwei Fassungen (ohne und mit Unterschrift) und den ZIP-Worker. `npm run check` vergleicht die ausgelieferten Dateien mit einem neuen Build. Die Browserläufe mit getrennten Profilen sind im [Prüfbericht](docs/PRUEFUNG.md) beschrieben.
 
-**Daten vertraulich behandeln.** Halte echte Register, Rückläufe, Prüfpakete, Schlüsseldateien, Passphrasen und Sicherungen aus dem Repository heraus.
+**Daten vertraulich behandeln.** Halte echte Register, Rückläufe, Prüfpakete, Schlüssel- und Unterschriftsdateien, Passphrasen und Sicherungen aus dem Repository heraus.

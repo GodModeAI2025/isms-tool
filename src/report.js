@@ -1,10 +1,26 @@
 import { inspect, byDue, score, band, deDate, deTime, done } from './rules.js'
 import { frameworks } from './catalog.js'
 import { priority, schema, titles, types, showName, workspaceFields } from './schema.js'
-import { e, b, i, notice, tileIcon, button, describe, pct, nice, metricNames, hint } from './ui.js'
+import {
+  e,
+  b,
+  i,
+  notice,
+  tileIcon,
+  button,
+  describe,
+  pct,
+  nice,
+  metricNames,
+  hint,
+  bdi,
+  foreign
+} from './ui.js'
 import { titleBar } from './dashboard.js'
 import { exportRows, auditRows, csv, calendar } from './exchange.js'
 import { fileBytes, utf, sha } from './vault.js'
+import { decisionNote, signBundle, signing, sigEnding, sumsFile } from './signed.js'
+import { signNote } from './signing.js'
 
 export const sections = {
   summary: ['Lagebericht', 'Kennzahlen, Risikolage, offene Entscheidungen und Ziele', 'chart-pie'],
@@ -79,9 +95,11 @@ const reportStyles = `
 *{box-sizing:border-box}body{margin:0 auto;padding:24px;color:#192139;background:white;max-width:980px;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}h1{font-size:30px;line-height:1.15;margin:12px 0}h2{font-size:21px;margin:27px 0 10px;color:#3730a3}h3{margin:0 0 6px;font-size:17px}p,td,th,h1,h2,h3{overflow-wrap:anywhere;white-space:pre-wrap}p{margin:4px 0}article{padding:14px 0;border-top:1px solid #c8cee0}header{border-bottom:2px solid #5250c9;padding-bottom:15px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0}th,td{font-size:13px;border:1px solid #d5daea;padding:7px;vertical-align:top;text-align:left}th{background:#f1f3fc}.report-meta,footer{font-size:13px;color:#4d5972}header div{font-weight:600;color:#4338ca}footer{margin-top:22px;border-top:1px solid #9faac6;padding:10px 0}h2,h3,thead{break-after:avoid}tr,article,table{break-inside:avoid}
 @page{size:A4;margin:16mm 15mm 18mm;@bottom-right{content:'ISMS Studio · ' counter(page) ' / ' counter(pages);color:#56596e;font:9pt system-ui}}@media print{body{padding:0;font-size:10pt}td,th,footer,.report-meta{font-size:9pt}h1{font-size:20pt}h2{font-size:14pt}h3{font-size:12pt}th,td{padding:4pt}article{padding:9pt 0}}
 `
+const frameStyles =
+  ".foreign{display:inline-block;max-width:100%;margin:1px 6px 1px 0;padding:0 6px;border:1px dashed #79859d;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}.foreign small{color:#4d5972}.foreign small::after{content:': '}"
 const table = (fields, rows) =>
   rows.length
-    ? `<table><thead><tr>${fields.map((k) => '<th scope="col">' + e(k) + '</th>').join('')}</tr></thead><tbody>${rows.map((a) => '<tr>' + a.map((t) => '<td>' + e(t ?? '–') + '</td>').join('') + '</tr>').join('')}</tbody></table>`
+    ? `<table><thead><tr>${fields.map((k) => '<th scope="col">' + e(k) + '</th>').join('')}</tr></thead><tbody>${rows.map((a) => '<tr>' + a.map((t) => '<td>' + (t?.html ?? e(t ?? '–')) + '</td>').join('') + '</tr>').join('')}</tbody></table>`
     : p('Keine Einträge.')
 const metricsTable = (v) =>
   table(
@@ -90,20 +108,32 @@ const metricsTable = (v) =>
       j % 2 ? [] : [[metricNames[a], v[a], metricNames[keys[j + 1]] || '', v[keys[j + 1]] ?? '']]
     )
   )
-const signature = (r) =>
-  r.decision
-    ? info(
-        r.decision.ok ? 'Prüfvermerk' : 'Rückgabe',
-        r.decision.actor + ' · ' + deTime(r.decision.at) + ' · ' + r.decision.text
-      ) + (r.decision.escalation ? info('Leitung', r.decision.escalation) : '')
-    : p('Keine Prüfung dokumentiert.')
+const signature = (r, db, framed) => {
+  const note = decisionNote(db, r),
+    d = r.decision
+  return (
+    (!d
+      ? p('Keine Prüfung dokumentiert.')
+      : framed
+        ? info(d.ok ? 'Prüfvermerk' : 'Rückgabe', deTime(d.at)) +
+          foreign('Prüfende Person', d.actor) +
+          foreign('Begründung', d.text, true) +
+          (d.escalation ? foreign('Entscheidung der Leitung', d.escalation, true) : '')
+        : info(d.ok ? 'Prüfvermerk' : 'Rückgabe', d.actor + ' · ' + deTime(d.at) + ' · ' + d.text) +
+          (d.escalation ? info('Leitung', d.escalation) : '')) +
+    (note
+      ? info('Unterschrift', note.text) + note.names.map(([label, name]) => foreign(label, name)).join('')
+      : '')
+  )
+}
 const linked = (ctx, r, k) =>
   ctx
     .related(r, k)
     .map((y) => showName(y) + ' (' + ctx.status(y) + ')')
     .join('\n')
 export function reportBody(type, ctx, db) {
-  const main = db.scope
+  const main = db.scope,
+    framed = signing(db)
   const head = `<header><div>ISMS Studio · ${db.demo ? 'Beispieldaten' : 'Intern'}</div><h1>${sections[type][0]}</h1><p>${e(main.title)} · ${e(main.owner)}</p><p class="report-meta">Stand ${deDate(ctx.date)} · Bereich ${db.identity.slice(0, 8)}</p>${info('Geltungsbereich', main.scope)}${info('Grenzen', main.exclusions)}</header>`
   let body = ''
   if (type === 'summary') {
@@ -197,7 +227,7 @@ export function reportBody(type, ctx, db) {
               info('Risiken', linked(ctx, r, 'risk')) +
               info('Maßnahmen', linked(ctx, r, 'task')) +
               info('Belege', linked(ctx, r, 'evidence')) +
-              (r.decision ? signature(r) : '')
+              (r.decision || r.signature ? signature(r, db, framed) : '')
           )
         )
         .join('')
@@ -224,7 +254,7 @@ export function reportBody(type, ctx, db) {
               ) +
               p(r.reason) +
               info('Entscheidung', ctx.status(r)) +
-              signature(r) +
+              signature(r, db, framed) +
               info('Kontrollen', linked(ctx, r, 'control')) +
               table(
                 ['Maßnahme', 'Zuständigkeit', 'Fällig', 'Stand'],
@@ -251,13 +281,16 @@ export function reportBody(type, ctx, db) {
                 showName(c),
                 ctx.testState(r, c),
                 t?.result,
-                t?.text,
-                t ? t.actor + ' · ' + deTime(t.at) : '–'
+                t && framed ? { html: bdi(t.text, true) } : t?.text,
+                t &&
+                  (framed
+                    ? { html: bdi(t.actor) + ' · ' + e(deTime(t.at)) }
+                    : t.actor + ' · ' + deTime(t.at))
               ]
             })
           ) +
           info('Schlussfolgerung', r.result) +
-          signature(r) +
+          signature(r, db, framed) +
           subtitle('Feststellungen') +
           (ctx
             .related(r, 'finding')
@@ -269,7 +302,7 @@ export function reportBody(type, ctx, db) {
                   info('Wirksamkeit', f.result) +
                   info('Nachprüfung', f.owner + ' · ' + deDate(f.due) + ' · ' + ctx.status(f)) +
                   info('Maßnahmen', linked(ctx, f, 'task')) +
-                  signature(f)
+                  signature(f, db, framed)
               )
             )
             .join('') || p('Keine Feststellungen.'))
@@ -289,7 +322,7 @@ export function reportBody(type, ctx, db) {
             (r.snapshot
               ? info('Kennzahlen erfasst', deTime(r.snapshot.at)) + metricsTable(r.snapshot.values)
               : '') +
-            signature(r)
+            signature(r, db, framed)
         )
       )
       .join('')
@@ -301,7 +334,7 @@ export function reportBody(type, ctx, db) {
   )
 }
 export function reportPage(type, ctx, db) {
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${e(sections[type][0])}</title><style>${reportStyles}</style></head><body>${reportBody(type, ctx, db)}</body></html>`
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${e(sections[type][0])}</title><style>${reportStyles}${signing(db) ? frameStyles : ''}</style></head><body>${reportBody(type, ctx, db)}</body></html>`
 }
 export function dataFile(ctx, db, key) {
   if (key === 'audit') return auditRows(ctx)
@@ -314,7 +347,7 @@ export function dataFile(ctx, db, key) {
   if (key === 'soa') return exportRows(ctx, db, 'control', ctx.soa)
   if (key === 'risk') return exportRows(ctx, db, 'risk', ctx.sets.risk)
 }
-export async function makeBundle(db, include) {
+export async function makeBundle(db, include, signer = null, name = '') {
   const ctx = inspect(db),
     files = []
   const add = (name, t, store = false) =>
@@ -327,6 +360,13 @@ export async function makeBundle(db, include) {
       (include
         ? 'enthalten. Vor dem Öffnen die Herkunft prüfen.'
         : 'ausgenommen. Dateinamen und Prüfsummen stehen in den Registern.') +
+      (signer
+        ? '\n\n' +
+          sumsFile +
+          sigEnding +
+          ' ist eine Unterschrift über SHA256SUMS. ISMS Studio prüft das Paket unter „Unterschriften“ und nennt fehlende, zusätzliche und geänderte Dateien. ' +
+          signNote
+        : '') +
       '\n\nDieses Paket dient der Prüfung. Für eine Wiederherstellung ist die separate verschlüsselte ISMS-Datei erforderlich.'
   )
   for (const id in sections) add('Berichte/' + sections[id][0] + '.html', reportPage(id, ctx, db))
@@ -349,10 +389,18 @@ export async function makeBundle(db, include) {
     }
   const sums = []
   for (const f of files) sums.push((await sha(f.data)) + '  ' + f.name)
-  add('SHA256SUMS', sums.join('\n') + '\n')
+  add(sumsFile, sums.join('\n') + '\n')
+  if (signer) add(sumsFile + sigEnding, signBundle(db, files.at(-1).data, signer, name))
   return files
 }
-export function bundleZip(files, signal) {
+export const bundleZip = (files, signal) =>
+  zipJob(
+    { files },
+    files.map((f) => f.data.buffer),
+    signal
+  )
+export const openZip = (zip, signal) => zipJob({ zip }, [zip.buffer], signal)
+function zipJob(job, buffers, signal) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(new Blob([ZIP_WORKER], { type: 'text/javascript' }))
     let worker
@@ -370,10 +418,7 @@ export function bundleZip(files, signal) {
       signal?.addEventListener('abort', abort)
       worker.onmessage = (e) => end(e.data.bytes, e.data.error)
       worker.onerror = () => end()
-      worker.postMessage(
-        { files },
-        files.map((f) => f.data.buffer)
-      )
+      worker.postMessage(job, buffers)
     } catch {
       end()
     }

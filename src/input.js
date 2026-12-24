@@ -7,6 +7,15 @@ export function ensure(yes, message, field = '') {
 export const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 export const plain = (x) =>
   !!x && typeof x === 'object' && !Array.isArray(x) && Object.getPrototypeOf(x) === Object.prototype
+// Steuer- und Richtungszeichen in fremden Angaben sichtbar machen. Alte Bestände dürfen sie enthalten.
+// Die Verbinder U+200C und U+200D bleiben, sonst zerfallen manche Schriften und Emojis. Ebenso weiche
+// Trennzeichen (U+00AD), die beim Kopieren aus Word oder PDF mitkommen und nichts umkehren.
+export const reveal = (t, lines = false) =>
+  String(t ?? '').replace(/(?![\u00ad\u200c\u200d])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (c) =>
+    lines && /[\t\r\n]/.test(c)
+      ? c
+      : '[U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + ']'
+  )
 export const safeString = (v, m = 200) =>
   typeof v === 'string' &&
   v.length <= m &&
