@@ -33,6 +33,8 @@ const controls = query.items.map((q, j) => {
   area.rows = 3
   area.maxLength = 2400
   area.required = choice.required = true
+  // Das Attribut am Formular reicht Firefox hier nicht, siehe fieldView in ui.js.
+  area.autocomplete = choice.autocomplete = 'off'
   fieldset.append(header, question, label(choice, 'Erfüllt?'), label(area, 'Begründung und Fundstelle'))
   $('#items').append(fieldset)
   return { choice, area }

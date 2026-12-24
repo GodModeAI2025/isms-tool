@@ -81,7 +81,7 @@ export const options = (pairs, v) =>
     })
     .join('')
 export const select = (label, key, opts, value, cls = '') =>
-  `<label class="picker ${cls}"><span class="sr">${e(label)}</span><select data-filter="${key}">${options(opts, value)}</select>${i('chevron-down', 15)}</label>`
+  `<label class="picker ${cls}"><span class="sr">${e(label)}</span><select data-filter="${key}" autocomplete="off">${options(opts, value)}</select>${i('chevron-down', 15)}</label>`
 export const seg = (key, values, v, label, cls = '') =>
   `<div class="seg ${cls}" role="group"${aria(label)}>${values.map(([id, text, ic]) => b('switch', text, ic, id, '', attr('aria-pressed', String(v) === String(id)), key)).join('')}</div>`
 export function describe(r, f) {
@@ -137,6 +137,8 @@ export const submitBar = (label, icon = 'check', left = '', cls = 'primary') =>
 export function fieldView(f, v = '', opts = {}) {
   const { type, id, label, required, max, rows } = f,
     key = (opts.prefix || 'input-') + id
+  // Firefox legt Textfelder und Auswahllisten sonst lesbar in seiner Sitzungsdatei ab. Dafür zählt nur das
+  // Attribut am Feld selbst, nicht das am Formular.
   const a =
     attr('id', key) +
     attr('name', id) +
@@ -144,7 +146,7 @@ export function fieldView(f, v = '', opts = {}) {
     (max ? ' maxlength="' + max + '"' : '') +
     (opts.locked ? ' readonly' : '') +
     (opts.auto ? ' autofocus' : '') +
-    (opts.extra || '')
+    (opts.extra || ' autocomplete="off"')
   let child
   if (type === 'choice') child = `<select${a}>${options(f.values, v)}</select>`
   else if (type === 'memo') child = `<textarea${a} rows="${rows || 3}">${e(v)}</textarea>`
